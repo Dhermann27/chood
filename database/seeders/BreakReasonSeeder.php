@@ -15,9 +15,9 @@ class BreakReasonSeeder extends Seeder
             ['label' => 'Facebarking', 'icon' => 'bullhorn', 'display_order' => 3],
             ['label' => 'Mounting', 'icon' => 'leaf-maple', 'display_order' => 4],
             ['label' => '3rd Wheeling', 'icon' => 'user-group', 'display_order' => 5],
-            ['label' => 'Resource Guarding', 'icon' => 'shield', 'display_order' => 6],
+            ['label' => 'Guarding', 'icon' => 'shield', 'display_order' => 6],
             ['label' => 'Medical', 'icon' => 'kit-medical', 'display_order' => 7],
-            ['label' => 'Naptime', 'icon' => 'bed', 'display_order' => 8],
+            ['label' => 'Entry Delay', 'icon' => 'bed', 'display_order' => 8],
         ];
 
         collect($reasons)->each(fn($r) => BreakReason::create($r));

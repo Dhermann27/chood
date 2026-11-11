@@ -138,14 +138,6 @@ async function handleClearFeeding(cabinId) {
     }
 }
 
-function isCheckingOutTodayOrEarlier(dogs) {
-    if (!dogs) return false;
-    const today = new Date().toLocaleDateString('en-CA'); // "YYYY-MM-DD"
-    return dogs.some(dog => {
-        const checkoutDate = dog.checkout?.slice(0, 10);
-        return checkoutDate && checkoutDate <= today && dog.is_boarding;
-    });
-}
 
 function recentCheckoutDog(dogs) {
     return dogs?.find(d => d.checked_out_at &&
@@ -157,13 +149,13 @@ function hasCheckedOut(dogs) {
 }
 
 function cabinStyle(cabin) {
-    const isHovered = hoveredCabinId.value === cabin.id && props.statuses[cabin.id];
+    const isHovered = hoveredCabinId.value === cabin.id && !!props.statuses[cabin.id];
     const dogsInCabin = props.dogs?.[cabin.id] || [];
-    const recentDog = recentCheckoutDog(dogsInCabin);
+    const status = props.statuses?.[cabin.id];
+    const hasCheckedOutDog = dogsInCabin.some(d => d.checked_out_at);
 
-    let borderColor = props.statuses?.[cabin.id]
-        ? props.statuses[cabin.id] === 'deep' ? '#9E1B32' : '#FFDE17' : '#373a36';
-    let borderStyle = (recentDog || isCheckingOutTodayOrEarlier(dogsInCabin)) ? 'dashed' : 'solid';
+    let borderColor = status === 'deep' ? '#9E1B32' : status === 'daily' ? '#FFDE17' : '#373a36';
+    let borderStyle = status === 'deep' && !hasCheckedOutDog ? 'dashed' : 'solid';
 
     return {
         gridRow: `${cabin.rho} / span ${cabin.rowspan}`,

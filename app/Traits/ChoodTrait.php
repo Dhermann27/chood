@@ -10,9 +10,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-// use App\Models\Service; // TODO: restore when Gingr service sync is verified in prod
-
-
 trait ChoodTrait
 {
     public function getCabins(int $start = 0, int $end = 9999, int $subtractor = 0): Collection

@@ -238,7 +238,7 @@ async function handleYardChange(rotationId, yardId) {
                 <button class="absolute top-4 right-4 text-greyhound" @click="cancelRotationModal">
                     <FontAwesomeIcon :icon="['fas', 'xmark']" class="text-xl"/>
                 </button>
-                <div class="text-lg font-semibold mb-2">Recalculate Yard Rotation</div>
+                <div class="text-lg font-subheader mb-2">Recalculate Yard Rotation</div>
                 <p class="text-sm text-greyhound mb-4">Assignments will be recalculated from the set time forward.</p>
                 <label class="block text-sm text-greyhound mb-1">Recalculate after:</label>
                 <select v-model="selectedTime"

@@ -12,6 +12,8 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('pet_id');
             $table->string('dog_name');
+            $table->string('dog_lastname')->nullable();
+            $table->unsignedInteger('wiw_user_id')->nullable();
             $table->foreignId('break_type_id')->nullable()->constrained('break_types')->nullOnDelete();
             $table->unsignedSmallInteger('rest_minutes')->nullable();
             $table->timestamp('started_at');

@@ -5,10 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use App\Models\Employee;
 
 class RestBreak extends Model
 {
-    protected $fillable = ['pet_id', 'dog_name', 'break_type_id', 'rest_minutes', 'started_at', 'ended_at'];
+    protected $fillable = ['pet_id', 'dog_name', 'dog_lastname', 'wiw_user_id', 'break_type_id', 'rest_minutes', 'started_at', 'ended_at'];
     protected $casts = ['started_at' => 'datetime', 'ended_at' => 'datetime'];
 
     public function breakType(): BelongsTo
@@ -24,5 +25,10 @@ class RestBreak extends Model
     public function dog(): BelongsTo
     {
         return $this->belongsTo(Dog::class, 'pet_id', 'pet_id');
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'wiw_user_id', 'wiw_user_id');
     }
 }

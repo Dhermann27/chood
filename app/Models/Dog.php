@@ -53,16 +53,29 @@ class Dog extends Model
         };
     }
 
+    private function parsedServices(): array
+    {
+        $raw = $this->services_string ?? '';
+        preg_match_all('/<span[^>]*class="text-green"[^>]*>(.*?)<\/span>/s', $raw, $matches);
+        $completedText = strtolower(implode(' ', $matches[1] ?? []));
+        $allText = strtolower(strip_tags($raw));
+        return [$allText, $completedText];
+    }
+
     public function getLeftIconsAttribute(): array
     {
         $icons = [];
 
-        // Add icon data based on some conditions
         if ($this->cabin && $this->cabin->short_name) {
             $icons[] = ['icon' => 'house-chimney-blank', 'text' => $this->cabin->short_name];
         }
         if ($this->gender) {
             $icons[] = ['icon' => $this->gender == 'M' ? 'mars' : 'venus'];
+        }
+
+        [$allText, $completedText] = $this->parsedServices();
+        if (str_contains($allText, 'enrichment')) {
+            $icons[] = ['icon' => 'tennis-ball', 'completed' => str_contains($completedText, 'enrichment')];
         }
 
         return $icons;
@@ -76,8 +89,13 @@ class Dog extends Model
             $icons[] = ['icon' => 'weight-hanging', 'text' => $this->size_letter];
         }
 
-        // TODO: add droplet/sheep icons by parsing services_string for bath/FSG keywords
-
+        [$allText, $completedText] = $this->parsedServices();
+        $hasFsg = str_contains($allText, 'full-service') || str_contains($allText, 'full service');
+        if ($hasFsg) {
+            $icons[] = ['icon' => 'sheep', 'completed' => str_contains($completedText, 'full-service') || str_contains($completedText, 'full service')];
+        } elseif (str_contains($allText, 'bath')) {
+            $icons[] = ['icon' => 'droplet', 'completed' => str_contains($completedText, 'bath')];
+        }
         if (!$this->hideYardIcon && $this->yard_id && $this->yard_id !== YardIds::FLOAT->value
             && RotationSettings::get() !== YardCodes::DEFAULT) {
             $preset = RotationSettings::get();

@@ -20,11 +20,16 @@ const pendingDeleteId = ref(null);
 const byDog = computed(() => {
     const groups = {};
     props.breaks.forEach(rb => {
-        if (!groups[rb.dog_name]) groups[rb.dog_name] = [];
-        groups[rb.dog_name].push(rb);
+        if (!groups[rb.pet_id]) groups[rb.pet_id] = [];
+        groups[rb.pet_id].push(rb);
     });
-    return Object.entries(groups);
+    return Object.values(groups);
 });
+
+function dogDisplayName(dogBreaks) {
+    const rb = dogBreaks[0];
+    return rb.dog_lastname ? `${rb.dog_name} ${rb.dog_lastname}` : rb.dog_name;
+}
 
 function formatTime(dt) {
     if (!dt) return null;
@@ -45,6 +50,7 @@ function intendedMinutes(rb) {
 
 function isOverrun(rb) {
     if (rb.break_type?.behavior === 'walks_only') return false;
+    if (rb.break_type?.behavior === 'grm_bath') return false;
     const intended = intendedMinutes(rb);
     return intended !== null && actualMinutes(rb) > intended * 1.5;
 }
@@ -85,20 +91,15 @@ function formatShortDate(dt) {
 
 async function copyToClipboard() {
     const lines = [];
-    byDog.value.forEach(([dogName, dogBreaks]) => {
-        const lastName = dogBreaks[0]?.dog?.lastname;
-        lines.push(lastName ? `${dogName} ${lastName}` : dogName);
-        dogBreaks.forEach(rb => {
+    byDog.value.forEach((dogBreaks) => {
+        const breaks = dogBreaks.map(rb => {
             const type = rb.break_type?.label ?? '—';
             const start = formatTime(rb.started_at) ?? '—';
             const end = rb.ended_at ? formatTime(rb.ended_at) : 'Active';
-            const actual = actualMinutes(rb) + 'm';
             const reasons = rb.reasons?.map(r => r.label).join(', ');
-            const parts = [type, `${start} → ${end}`, actual];
-            if (reasons) parts.push(reasons);
-            lines.push('  ' + parts.join(' | '));
+            return `${type} ${start}-${end}${reasons ? ` (${reasons})` : ''}`;
         });
-        lines.push('');
+        lines.push(`${dogDisplayName(dogBreaks)} — ${breaks.join('; ')}`);
     });
     try {
         await navigator.clipboard.writeText(lines.join('\n'));
@@ -151,11 +152,12 @@ async function copyToClipboard() {
                         <th class="px-3 py-3">Ended</th>
                         <th class="px-3 py-3">Actual Length</th>
                         <th class="px-3 py-3">Reasons</th>
+                        <th class="px-3 py-3">By</th>
                         <th class="px-3 py-3 w-10"></th>
                     </tr>
                     </thead>
                     <tbody>
-                    <template v-for="[dogName, dogBreaks] in byDog" :key="dogName">
+                    <template v-for="dogBreaks in byDog" :key="dogBreaks[0].pet_id">
                         <tr v-for="(rb, idx) in dogBreaks" :key="rb.id"
                             class="border-t border-greyhound/10 align-middle">
                             <td v-if="idx === 0" :rowspan="dogBreaks.length"
@@ -166,16 +168,16 @@ async function copyToClipboard() {
                             </td>
                             <td v-if="idx === 0" :rowspan="dogBreaks.length"
                                 class="px-3 py-2 font-semibold text-base border-r border-greyhound/10">
-                                {{ dogName }}
+                                {{ dogDisplayName(dogBreaks) }}
                             </td>
-                            <td v-if="from !== to" class="px-3 py-2 font-mono">{{ formatShortDate(rb.started_at) }}</td>
+                            <td v-if="from !== to" class="px-3 py-2">{{ formatShortDate(rb.started_at) }}</td>
                             <td class="px-3 py-2">{{ rb.break_type?.label ?? '—' }}</td>
-                            <td class="px-3 py-2 font-mono">{{ formatTime(rb.started_at) }}</td>
-                            <td class="px-3 py-2 font-mono"
+                            <td class="px-3 py-2">{{ formatTime(rb.started_at) }}</td>
+                            <td class="px-3 py-2"
                                 :class="!rb.ended_at ? 'text-alerted font-semibold' : ''">
                                 {{ rb.ended_at ? formatTime(rb.ended_at) : 'Active' }}
                             </td>
-                            <td class="px-3 py-2 font-mono"
+                            <td class="px-3 py-2"
                                 :class="isOverrun(rb) ? 'bg-alerted text-white' : ''">
                                 {{ actualMinutes(rb) }}m
                             </td>
@@ -189,6 +191,7 @@ async function copyToClipboard() {
                                         </span>
                                 </div>
                             </td>
+                            <td class="px-3 py-2">{{ rb.employee?.first_name }}</td>
                             <td class="px-2 py-2 text-center">
                                 <button @click="confirmDelete(rb.id)"
                                         class="text-greyhound/40 hover:text-crimson transition-colors">

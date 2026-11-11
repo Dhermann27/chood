@@ -103,7 +103,7 @@ function specialistFor(entry, key) {
     <Head title="Daily Reports"/>
     <div class="p-6 print:p-0">
         <div class="no-print flex items-center gap-6 mb-6">
-            <h1 class="text-2xl font-bold">Daily Reports — {{ date }}</h1>
+            <h1 class="text-2xl font-header">Daily Reports — {{ date }}</h1>
             <button class="px-4 py-2 bg-greyhound text-white rounded hover:bg-greyhound/80"
                     @click="print">Print
             </button>
@@ -111,7 +111,7 @@ function specialistFor(entry, key) {
 
         <section v-for="section in sections" :key="section.key" class="report-section">
             <div class="section-header">
-                <h2 class="text-xl font-bold">{{ section.title }}</h2>
+                <h2 class="text-xl font-subheader">{{ section.title }}</h2>
                 <span class="text-sm text-greyhound">{{ date }}</span>
             </div>
 

@@ -2,6 +2,8 @@
 import {Head} from '@inertiajs/vue3';
 import {ref} from 'vue'
 import axios from 'axios'
+import {VueDatePicker} from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css';
 
 const date = ref(new Date().toLocaleDateString('en-CA'));
 const errorMessage = ref(null);
@@ -106,10 +108,11 @@ async function copyFullReport(e) {
                 </div>
                 <form @submit.prevent="handleSubmit" class="space-y-6">
                     <div>
-                        <label for="date" class="block font-medium text-greyhound">Date</label>
-                        <!-- TODO: replace with @vuepic/vue-datepicker (already installed) to match RestBreaks.vue -->
-                        <input v-model="date" type="date" id="date" required
-                               class="w-full mt-1 px-4 py-2 border border-greyhound rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-caregiver focus:border-caregiver"/>
+                        <label class="block font-medium text-greyhound">Date</label>
+                        <VueDatePicker v-model="date" :enable-time-picker="false" auto-apply
+                                       model-type="yyyy-MM-dd" :formats="{input: 'MM/dd/yyyy'}"
+                                       :hide-input-icon="true" :clearable="false"
+                                       input-class-name="mt-1 px-4 py-2 border border-greyhound rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-caregiver focus:border-caregiver"/>
                     </div>
 
                     <div v-if="errorMessage" class="p-4 mb-4 bg-alerted border rounded">
@@ -291,5 +294,13 @@ async function copyFullReport(e) {
 td {
     padding: 2px 4px 2px 4px;
     white-space: nowrap;
+}
+
+:deep(.dp--input) {
+    font-family: FuturaBook, sans-serif;
+}
+
+:deep(.dp--clear-btn) {
+    display: none;
 }
 </style>

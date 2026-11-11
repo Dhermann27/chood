@@ -209,6 +209,7 @@ class TaskController extends Controller
             'rest_minutes' => 'nullable|integer|min:1|max:480',
             'reason_ids' => 'nullable|array',
             'reason_ids.*' => 'exists:break_reasons,id',
+            'wiw_user_id' => 'nullable|integer',
         ]);
 
         $dogs = Dog::whereIn('id', collect($validatedData['dogsToAssign'])->pluck('id'))->get();
@@ -219,6 +220,8 @@ class TaskController extends Controller
             $break = RestBreak::create([
                 'pet_id' => $dog->pet_id,
                 'dog_name' => $dog->display_name,
+                'dog_lastname' => $dog->lastname,
+                'wiw_user_id' => $validatedData['wiw_user_id'] ?? null,
                 'break_type_id' => $validatedData['break_type_id'],
                 'rest_minutes' => $validatedData['rest_minutes'] ?? null,
                 'started_at' => now()->startOfMinute(),
@@ -237,6 +240,14 @@ class TaskController extends Controller
         $dog = Dog::with('activeRestBreak.breakType')->findOrFail($dog_id);
         $activeBreak = $dog->activeRestBreak;
 
+        if ($activeBreak?->breakType?->behavior === 'grm_bath') {
+            $elapsed = $activeBreak->started_at->diffInMinutes(now());
+            if ($elapsed >= $activeBreak->breakType->duration_minutes) {
+                $activeBreak->update(['started_at' => now()->subMinutes($activeBreak->breakType->duration_minutes)->startOfMinute()]);
+                return response()->json(['message' => "Bath check reset for {$dog->firstname}"]);
+            }
+        }
+
         if ($activeBreak?->breakType?->behavior === 'walks_only') {
             $elapsed = $activeBreak->started_at->diffInMinutes(now());
             if ($elapsed >= $activeBreak->breakType->duration_minutes) {
@@ -245,7 +256,14 @@ class TaskController extends Controller
             }
         }
 
-        $activeBreak?->update(['ended_at' => now()]);
+        if ($activeBreak) {
+            if ($activeBreak->started_at->diffInMinutes(now()) < 5) {
+                $activeBreak->reasons()->detach();
+                $activeBreak->delete();
+            } else {
+                $activeBreak->update(['ended_at' => now()]);
+            }
+        }
         return response()->json(['message' => "Marked {$dog->firstname} as returned to yard"]);
     }
 

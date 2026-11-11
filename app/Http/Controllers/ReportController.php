@@ -269,7 +269,7 @@ class ReportController extends Controller
         $from = $from ? Carbon::parse($from)->startOfDay() : Carbon::today()->startOfDay();
         $to = $to ? Carbon::parse($to)->endOfDay() : $from->copy()->endOfDay();
 
-        $breaks = RestBreak::with(['breakType', 'reasons', 'dog'])
+        $breaks = RestBreak::with(['breakType', 'reasons', 'dog', 'employee'])
             ->whereHas('breakType', fn($q) => $q->where('is_reported', true))
             ->whereBetween('started_at', [$from, $to])
             ->orderBy('dog_name')

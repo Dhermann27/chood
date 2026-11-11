@@ -112,7 +112,23 @@ const breakTimeLeft = computed(() => {
         };
     }
 
-    // unlimited (GRM, TRN, etc.)
+    if (bt.behavior === 'grm_fsg') {
+        return {minutesLeft: 'FSG', percentElapsed: 0, percentRemaining: 1, expired: false};
+    }
+
+    if (bt.behavior === 'grm_bath') {
+        const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
+        const checkPhase = elapsed >= bt.duration_minutes;
+        return {
+            minutesLeft: checkPhase ? 'Check!' : 'SPA',
+            percentElapsed: checkPhase ? 1 : 0,
+            percentRemaining: checkPhase ? 0 : 1,
+            expired: checkPhase,
+            checkPhase,
+        };
+    }
+
+    // unlimited (TRN, etc.)
     return {minutesLeft: bt.short_label, percentElapsed: 0, percentRemaining: 1, expired: false};
 });
 
@@ -230,7 +246,7 @@ onUnmounted(() => {
 
             <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
                   <span ref="breakMinutesRemaining" class="drop-shadow-xl leading-none text-center"
-                        :class="breakTimeLeft?.overrun ? 'text-alerted overrun' : 'text-white'">
+                        :class="breakTimeLeft?.overrun ? 'text-alerted overrun' : breakTimeLeft?.checkPhase ? 'text-alerted grm-check' : 'text-white'">
                     {{ breakTimeLeft?.minutesLeft }}
                   </span>
             </div>
@@ -239,7 +255,8 @@ onUnmounted(() => {
                 <div v-for="(iconData, index) in currentDog.left_icons" :key="index"
                      class="relative flex items-center justify-center mt-2"
                      :style="{ height: props.cardHeight * .12 + 'px' }">
-                    <FontAwesomeIcon :icon="['fas', iconData.icon]" class="text-white icon-with-outline"
+                    <FontAwesomeIcon :icon="['fas', iconData.icon]"
+                                     :class="iconData.completed ? 'text-meadow icon-with-outline' : 'text-white icon-with-outline'"
                                      :style="{ fontSize: props.cardHeight * .12 + 'px' }"/>
                     <span v-if="iconData.text"
                           class="absolute inset-0 flex items-center justify-center font-bold pointer-events-none"
@@ -253,7 +270,8 @@ onUnmounted(() => {
                 <div v-for="(iconData, index) in currentDog.right_icons" :key="index"
                      class="relative flex items-center justify-center mt-2"
                      :style="{ height: props.cardHeight * .12 + 'px' }">
-                    <FontAwesomeIcon :icon="['fas', iconData.icon]" class="text-white icon-with-outline"
+                    <FontAwesomeIcon :icon="['fas', iconData.icon]"
+                                     :class="iconData.completed ? 'text-meadow icon-with-outline' : 'text-white icon-with-outline'"
                                      :style="{ fontSize: props.cardHeight * .12 + 'px' }"/>
                     <span v-if="iconData.text"
                           class="absolute inset-0 flex items-center justify-center font-bold pointer-events-none"
@@ -274,6 +292,9 @@ onUnmounted(() => {
 
 <style scoped>
 .overrun {
+    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+}
+.grm-check {
     text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
 }
 </style>

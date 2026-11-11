@@ -12,7 +12,8 @@ import {
     faDisplayChartUp, faDroplet, faEdit, faHandDots, faHouseChimneyBlank, faHouseCircleCheck, faKitMedical,
     faLeafMaple, faLeftRight, faMars, faMugSaucer, faPalette, faPaw, faPenNib, faPhone, faPrescriptionBottlePill,
     faRotate, faRotateLeft, faRotateRight, faSheep, faShield, faSpinnerThird, faStar, faStethoscope,
-    faTrash, faTriangleExclamation, faTurkey, faUser, faUserGroup, faUtensils, faVenus, faWeightHanging, faXmark,
+    faTennisBall, faTrash, faTriangleExclamation, faTurkey, faUser, faUserGroup, faUtensils, faVenus,
+    faWeightHanging, faXmark,
 } from '@awesome.me/kit-ed8e499057/icons/classic/solid';
 import {faSquare} from '@awesome.me/kit-ed8e499057/icons/classic/regular';
 import {ZiggyVue} from '../../vendor/tightenco/ziggy/dist/index.esm.js';
@@ -23,8 +24,8 @@ library.add(
     faDisplayChartUp, faDroplet, faEdit, faHandDots, faHouseChimneyBlank, faHouseCircleCheck, faKitMedical,
     faLeafMaple, faLeftRight, faMars, faMugSaucer, faPalette, faPaw, faPenNib, faPhone, faPrescriptionBottlePill,
     faRotate, faRotateLeft, faRotateRight, faSheep, faShield, faSpinnerThird, faStar, faStethoscope,
-    faTrash, faTriangleExclamation, faTurkey, faUser, faUserGroup, faUtensils, faVenus, faWeightHanging, faXmark,
-    faSquare,
+    faTennisBall, faTrash, faTriangleExclamation, faTurkey, faUser, faUserGroup, faUtensils, faVenus,
+    faWeightHanging, faXmark, faSquare,
 );
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel'

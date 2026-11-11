@@ -215,7 +215,7 @@ async function handleBreakChange(eventData, wiw_user_id, shift_start, break_name
             <button class="absolute top-4 right-4 text-greyhound" @click="cancelModal">
                 <FontAwesomeIcon :icon="['fas', 'xmark']" class="text-xl"/>
             </button>
-            <div class="text-lg font-semibold mb-2">Recalculate Break Schedule</div>
+            <div class="text-lg font-subheader mb-2">Recalculate Break Schedule</div>
             <div class="text-sm text-greyhound mb-6">Manually set break times will be overwritten.</div>
             <div class="flex justify-end gap-3">
                 <button
