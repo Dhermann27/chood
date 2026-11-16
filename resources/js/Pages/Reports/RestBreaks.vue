@@ -23,7 +23,7 @@ const byDog = computed(() => {
         if (!groups[rb.pet_id]) groups[rb.pet_id] = [];
         groups[rb.pet_id].push(rb);
     });
-    return Object.values(groups);
+    return Object.values(groups).sort((a, b) => (a[0].dog_name ?? '').localeCompare(b[0].dog_name ?? ''));
 });
 
 function dogDisplayName(dogBreaks) {
@@ -58,10 +58,6 @@ function isOverrun(rb) {
 function goToToday() {
     selectedDate.value = [today, today];
     router.visit('/reports/restbreaks');
-}
-
-function formatDateLabel(iso) {
-    return new Date(iso + 'T00:00:00').toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'});
 }
 
 function onDateClose() {
@@ -163,7 +159,8 @@ async function copyToClipboard() {
                             <td v-if="idx === 0" :rowspan="dogBreaks.length"
                                 class="p-1 border-r border-greyhound/10">
                                 <div style="width:70px;height:70px">
-                                    <DogCard v-if="rb.dog && !rb.dog.checked_out_at" :dogs="[rb.dog]" :card-height="70" :maxlength="6"/>
+                                    <DogCard v-if="rb.dog && !rb.dog.checked_out_at" :dogs="[rb.dog]" :card-height="70"
+                                             :maxlength="6"/>
                                 </div>
                             </td>
                             <td v-if="idx === 0" :rowspan="dogBreaks.length"

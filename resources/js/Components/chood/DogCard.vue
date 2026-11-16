@@ -105,10 +105,11 @@ const breakTimeLeft = computed(() => {
         const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
         const timeForWalk = elapsed >= bt.duration_minutes;
         return {
-            minutesLeft: timeForWalk ? 'Walk!' : (bt.short_label ?? 'EOD'),
+            minutesLeft: timeForWalk ? null : (bt.short_label ?? 'EOD'),
             percentElapsed: 0,
             percentRemaining: 1,
-            expired: timeForWalk
+            expired: timeForWalk,
+            showAlertIcon: timeForWalk,
         };
     }
 
@@ -120,11 +121,12 @@ const breakTimeLeft = computed(() => {
         const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
         const checkPhase = elapsed >= bt.duration_minutes;
         return {
-            minutesLeft: checkPhase ? 'Check!' : 'SPA',
+            minutesLeft: checkPhase ? null : 'SPA',
             percentElapsed: checkPhase ? 1 : 0,
             percentRemaining: checkPhase ? 0 : 1,
             expired: checkPhase,
             checkPhase,
+            showAlertIcon: checkPhase,
         };
     }
 
@@ -174,8 +176,8 @@ watch([() => props.cardHeight, currentDog], async ([newHeight]) => {
     }
 
     if (dogName.value) {
-        dogName.value.style.fontSize = `${newHeight * 0.18}px`;
-        dogName.value.style.height = `${newHeight * 0.21}px`;
+        dogName.value.style.fontSize = `${newHeight * 0.15}px`;
+        dogName.value.style.height = `${newHeight * 0.18}px`;
 
         dogName.value.style.fontSize = getFittedFontSize(dogName.value, dogName.value.offsetWidth);
     }
@@ -245,10 +247,14 @@ onUnmounted(() => {
             </svg>
 
             <div class="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
-                  <span ref="breakMinutesRemaining" class="drop-shadow-xl leading-none text-center"
-                        :class="breakTimeLeft?.overrun ? 'text-alerted overrun' : breakTimeLeft?.checkPhase ? 'text-alerted grm-check' : 'text-white'">
+                <FontAwesomeIcon v-if="breakTimeLeft?.showAlertIcon"
+                                 :icon="['fas', 'circle-exclamation']"
+                                 class="text-alerted drop-shadow-xl"
+                                 :style="{ fontSize: cardHeight * 0.4 + 'px' }"/>
+                <span v-else ref="breakMinutesRemaining" class="drop-shadow-xl leading-none text-center"
+                      :class="breakTimeLeft?.overrun ? 'text-alerted overrun' : 'text-white'">
                     {{ breakTimeLeft?.minutesLeft }}
-                  </span>
+                </span>
             </div>
 
             <div v-if="currentDog.left_icons" class="absolute inset-y-0 left-1 flex flex-col py-1">
@@ -292,9 +298,6 @@ onUnmounted(() => {
 
 <style scoped>
 .overrun {
-    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
-}
-.grm-check {
     text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
 }
 </style>

@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->string('label');
             $table->string('short_label')->nullable();
             $table->unsignedSmallInteger('duration_minutes')->nullable();
-            $table->enum('behavior', ['countdown', 'lunch', 'unlimited', 'walks_only', 'grm_fsg', 'grm_bath']);
+            $table->enum('behavior', ['countdown', 'lunch', 'unlimited', 'walks_only', 'grm_fsg', 'grm_bath']); // TODO: 'unlimited' orphaned — restore if staff find walks_only alert icon too aggressive for Train/EOD
             $table->boolean('is_reported')->default(true);
             $table->unsignedTinyInteger('display_order')->default(0);
         });

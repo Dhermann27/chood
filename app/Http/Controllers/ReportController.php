@@ -271,6 +271,7 @@ class ReportController extends Controller
 
         $breaks = RestBreak::with(['breakType', 'reasons', 'dog', 'employee'])
             ->whereHas('breakType', fn($q) => $q->where('is_reported', true))
+            ->whereHas('reasons')
             ->whereBetween('started_at', [$from, $to])
             ->orderBy('dog_name')
             ->orderBy('started_at')

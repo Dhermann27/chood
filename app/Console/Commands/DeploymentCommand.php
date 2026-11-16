@@ -51,17 +51,10 @@ class DeploymentCommand extends Command
         ", 'Dogs restored');
 
         $this->tryStatement("
-            INSERT INTO rest_breaks (id, pet_id, dog_name, dog_lastname, wiw_user_id, break_type_id, rest_minutes, started_at, ended_at, created_at, updated_at)
-            SELECT rb.id, rb.pet_id, rb.dog_name, NULL, NULL, /* TODO: restore rb.dog_lastname, rb.wiw_user_id after first deploy adds these columns to prod */
-                COALESCE(
-                    (SELECT bt.id FROM break_types bt WHERE bt.label = old_bt.label LIMIT 1),
-                    (SELECT bt.id FROM break_types bt WHERE bt.label = 'FSG' LIMIT 1)
-                ),
-                rb.rest_minutes, rb.started_at, rb.ended_at, rb.created_at, rb.updated_at
-            FROM {$db}.rest_breaks rb
-            JOIN {$db}.break_types old_bt ON rb.break_type_id = old_bt.id
-            WHERE rb.ended_at IS NULL
-        ", 'Active rest breaks restored');
+            INSERT IGNORE INTO rest_breaks (id, pet_id, dog_name, dog_lastname, wiw_user_id, break_type_id, rest_minutes, started_at, ended_at, created_at, updated_at)
+            SELECT id, pet_id, dog_name, dog_lastname, wiw_user_id, break_type_id, rest_minutes, started_at, ended_at, created_at, updated_at
+            FROM {$db}.rest_breaks
+        ", 'Rest breaks restored');
 
         $this->tryStatement("
             INSERT INTO rest_break_reasons (rest_break_id, break_reason_id)
