@@ -243,7 +243,7 @@ class TaskController extends Controller
         if ($activeBreak?->breakType?->behavior === 'grm_bath') {
             $elapsed = $activeBreak->started_at->diffInMinutes(now());
             if ($elapsed >= $activeBreak->breakType->duration_minutes) {
-                $activeBreak->update(['started_at' => now()->subMinutes($activeBreak->breakType->duration_minutes)->startOfMinute()]);
+                $activeBreak->update(['started_at' => now()->subMinutes($activeBreak->breakType->duration_minutes - 15)->startOfMinute()]);
                 return response()->json(['message' => "Bath check reset for {$dog->firstname}"]);
             }
         }

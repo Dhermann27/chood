@@ -298,11 +298,24 @@ class DataController extends Controller
         } : fn($dog) => 'all';
         $dogsByGroup = $dogs->values()->groupBy($groupBy);
 
+        $isCallout = $hour < 8 || $now->minute >= 50;
+        $calloutTime = null;
+
         $assignments = EmployeeYardRotation::join('rotations', 'employee_yard_rotations.rotation_id', '=', 'rotations.id')
             ->join('yards', 'employee_yard_rotations.yard_id', '=', 'yards.id')
             ->whereTime('rotations.start_time', '<=', $now)
             ->whereTime('rotations.end_time', '>=', $now)
             ->orderBy('yards.display_order')->with('employee', 'rotation', 'yard')->get();
+
+        if ($isCallout) {
+            $nextRotation = Rotation::forToday()->whereTime('start_time', '>', $now)->orderBy('start_time')->first();
+            if ($nextRotation) {
+                $assignments = EmployeeYardRotation::where('rotation_id', $nextRotation->id)
+                    ->join('yards', 'employee_yard_rotations.yard_id', '=', 'yards.id')
+                    ->orderBy('yards.display_order')->with('employee', 'rotation', 'yard')->get();
+                $calloutTime = Carbon::parse($nextRotation->start_time)->format('ga');
+            }
+        }
 
         if ($now->isSunday() && $now->hour < 12) {
             $nextBreak = [
@@ -350,11 +363,12 @@ class DataController extends Controller
 
         $sectionCounts = $this->getSectionCounts();
         $new_checksum = md5($dogs->toJson() . $assignments->toJson() . json_encode($nextBreak) .
-            json_encode($nextLunch) . json_encode($overscheduled) . json_encode($sectionCounts));
+            json_encode($nextLunch) . json_encode($overscheduled) . json_encode($sectionCounts) . $calloutTime);
         if ($checksum !== $new_checksum) {
             $response = [
                 'dogs' => $dogsByGroup,
                 'assignments' => $assignments,
+                'calloutTime' => $calloutTime,
                 'nextBreak' => $nextBreak,
                 'nextLunch' => $nextLunch,
                 'overscheduled' => $overscheduled,

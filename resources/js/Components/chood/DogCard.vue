@@ -65,73 +65,71 @@ const breakTimeLeft = computed(() => {
     const bt = rb.break_type;
     const start = new Date(rb.started_at);
 
-    if (bt.behavior === 'countdown') {
-        const duration = rb.rest_minutes ?? bt.duration_minutes;
-        const end = new Date(start.getTime() + duration * 60 * 1000);
-        const minutesLeft = Math.ceil((end.getTime() - now.value) / (60 * 1000));
-        if (minutesLeft > 0) {
+    switch (bt.behavior) {
+        case 'countdown': {
+            const duration = rb.rest_minutes ?? bt.duration_minutes;
+            const end = new Date(start.getTime() + duration * 60 * 1000);
+            const minutesLeft = Math.ceil((end.getTime() - now.value) / (60 * 1000));
+            if (minutesLeft > 0) {
+                return {
+                    minutesLeft,
+                    percentElapsed: 1 - minutesLeft / duration,
+                    percentRemaining: minutesLeft / duration,
+                    expired: false,
+                    overrun: false,
+                };
+            }
+            const minutesOver = Math.floor((now.value - end.getTime()) / (60 * 1000));
             return {
-                minutesLeft,
-                percentElapsed: 1 - minutesLeft / duration,
-                percentRemaining: minutesLeft / duration,
-                expired: false,
-                overrun: false,
+                minutesLeft: `+${minutesOver}`,
+                percentElapsed: 1,
+                percentRemaining: 0,
+                expired: true,
+                overrun: true,
             };
         }
-        const minutesOver = Math.floor((now.value - end.getTime()) / (60 * 1000));
-        return {
-            minutesLeft: `+${minutesOver}`,
-            percentElapsed: 1,
-            percentRemaining: 0,
-            expired: true,
-            overrun: true,
-        };
+        case 'lunch': {
+            const onePm = new Date(start);
+            onePm.setHours(13, 0, 0, 0);
+            const totalMinutes = Math.max(Math.ceil((onePm.getTime() - start.getTime()) / (60 * 1000)), 1);
+            const minutesLeft = Math.max(Math.ceil((onePm.getTime() - now.value) / (60 * 1000)), 0);
+            return {
+                minutesLeft,
+                percentElapsed: 1 - minutesLeft / totalMinutes,
+                percentRemaining: minutesLeft / totalMinutes,
+                expired: minutesLeft === 0,
+            };
+        }
+        case 'walks_only': {
+            const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
+            const timeForWalk = elapsed >= bt.duration_minutes;
+            return {
+                minutesLeft: timeForWalk ? null : (bt.short_label ?? 'EOD'),
+                percentElapsed: 0,
+                percentRemaining: 1,
+                expired: timeForWalk,
+                showAlertIcon: timeForWalk,
+                expiredLabel: bt.short_label === 'TRN' ? 'Ready for Walk' : 'Return to Yard',
+            };
+        }
+        case 'grm_fsg':
+            return {minutesLeft: 'FSG', percentElapsed: 0, percentRemaining: 1, expired: false};
+        case 'grm_bath': {
+            const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
+            const checkPhase = elapsed >= bt.duration_minutes;
+            return {
+                minutesLeft: checkPhase ? null : 'SPA',
+                percentElapsed: checkPhase ? 1 : 0,
+                percentRemaining: checkPhase ? 0 : 1,
+                expired: checkPhase,
+                checkPhase,
+                showAlertIcon: checkPhase,
+                expiredLabel: 'Check Groom Room',
+            };
+        }
+        default: // unlimited
+            return {minutesLeft: bt.short_label, percentElapsed: 0, percentRemaining: 1, expired: false};
     }
-
-    if (bt.behavior === 'lunch') {
-        const onePm = new Date(start);
-        onePm.setHours(13, 0, 0, 0);
-        const totalMinutes = Math.max(Math.ceil((onePm.getTime() - start.getTime()) / (60 * 1000)), 1);
-        const minutesLeft = Math.max(Math.ceil((onePm.getTime() - now.value) / (60 * 1000)), 0);
-        return {
-            minutesLeft,
-            percentElapsed: 1 - minutesLeft / totalMinutes,
-            percentRemaining: minutesLeft / totalMinutes,
-            expired: minutesLeft === 0,
-        };
-    }
-
-    if (bt.behavior === 'walks_only') {
-        const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
-        const timeForWalk = elapsed >= bt.duration_minutes;
-        return {
-            minutesLeft: timeForWalk ? null : (bt.short_label ?? 'EOD'),
-            percentElapsed: 0,
-            percentRemaining: 1,
-            expired: timeForWalk,
-            showAlertIcon: timeForWalk,
-        };
-    }
-
-    if (bt.behavior === 'grm_fsg') {
-        return {minutesLeft: 'FSG', percentElapsed: 0, percentRemaining: 1, expired: false};
-    }
-
-    if (bt.behavior === 'grm_bath') {
-        const elapsed = Math.floor((now.value - start.getTime()) / (60 * 1000));
-        const checkPhase = elapsed >= bt.duration_minutes;
-        return {
-            minutesLeft: checkPhase ? null : 'SPA',
-            percentElapsed: checkPhase ? 1 : 0,
-            percentRemaining: checkPhase ? 0 : 1,
-            expired: checkPhase,
-            checkPhase,
-            showAlertIcon: checkPhase,
-        };
-    }
-
-    // unlimited (TRN, etc.)
-    return {minutesLeft: bt.short_label, percentElapsed: 0, percentRemaining: 1, expired: false};
 });
 
 function preloadImage(dog) {

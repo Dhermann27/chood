@@ -56,7 +56,7 @@ export function getNewGifAndPosition() {
 
 export function getBannerStyle(currentDog, breakTimeLeft) {
     if (breakTimeLeft?.expired) {
-        return {label: 'Return to Yard', class: 'bg-alerted'};
+        return {label: breakTimeLeft.expiredLabel ?? 'Return to Yard', class: 'bg-alerted'};
     }
     if (currentDog?.is_boarding) {
         return {label: 'Sleepover', class: 'bg-caregiver'};

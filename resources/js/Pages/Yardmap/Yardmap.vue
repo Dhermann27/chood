@@ -30,11 +30,11 @@ const currentGif = ref('/images/doggifs/dog1.webp');
 const randomPosition = ref({top: 0, left: 0});
 const chyron = ref(null);
 const chyronFontSize = ref('60px');
+const calloutTime = ref(null);
 let gifInterval;
 
 const chyronStyle = computed(() => ({
     height: '100px',
-    textAlign: 'center',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -96,6 +96,7 @@ const cardHeight = computed(() => {
 useMapPolling(`/api/yardmap${props.size}/`, 5000, async (data) => {
     dogsByGroup.value = data.dogs;
     assignments.value = data.assignments;
+    calloutTime.value = data.calloutTime ?? null;
     nextBreak.value = data.nextBreak;
     nextLunch.value = data.nextLunch;
     overscheduled.value = data.overscheduled ?? {};
@@ -153,6 +154,11 @@ onBeforeUnmount(() => clearInterval(gifInterval));
         <img v-if="allDogs.length === 0" :src="currentGif" alt="Dancing Doggo"
              :style="{ top: randomPosition.top + 'px', left: randomPosition.left + 'px', position: 'absolute' }"/>
         <div ref="chyron" :style="chyronStyle">
+            <span v-if="calloutTime"
+                  class="bg-white text-crimson font-subheader rounded-xl px-3 py-1 me-10 whitespace-nowrap"
+                  style="font-size: 48px;">
+                {{ calloutTime }}
+            </span>
                 <span v-for="assignment in assignments" class="pe-8 whitespace-nowrap">
                     {{ assignment.yard?.name }}:
                     {{ assignment.employee?.first_name ?? 'None' }}
