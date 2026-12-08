@@ -101,7 +101,10 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
         }
 
         $this->resolveDisplayNames($activePetIds);
-        GoFetchIconsJob::dispatch($activePetIds, $activeOwnerIds);
+        if (!Cache::has('icons_last_fetched')) {
+            GoFetchIconsJob::dispatch($activePetIds, $activeOwnerIds);
+            Cache::put('icons_last_fetched', true, now()->addMinutes(10));
+        }
 
         // Remove icons for dogs past the 120s yardmap grace period so size_letter stays accurate while visible
         DB::table('dog_icons')->whereIn('pet_id',

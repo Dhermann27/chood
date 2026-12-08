@@ -41,7 +41,7 @@ class FetchDataService
      */
     public function postHtmlWithSession(string $url, array $params): string
     {
-        $response = Http::withHeaders($this->gingrHeaders())->asForm()->post($url, $params);
+        $response = Http::withHeaders($this->gingrHeaders(isPost: true))->asForm()->post($url, $params);
 
         if ($response->successful() && !str_contains($response->body(), 'gingr_csrf_token')) {
             return $response->body();
@@ -50,7 +50,7 @@ class FetchDataService
             throw new Exception("Gingr HTML POST failed [{$response->status()}]: $url");
         }
 
-        $response = Http::withHeaders($this->gingrHeaders(fresh: true))->asForm()->post($url, $params);
+        $response = Http::withHeaders($this->gingrHeaders(fresh: true, isPost: true))->asForm()->post($url, $params);
         if (!$response->successful()) {
             throw new Exception("Gingr HTML POST failed [{$response->status()}]: $url");
         }
@@ -105,14 +105,14 @@ class FetchDataService
     {
         $params['key'] = config('services.gingr.api_key');
 
-        $response = Http::withHeaders($this->gingrHeaders())->asForm()->post($url, $params);
+        $response = Http::withHeaders($this->gingrHeaders(isPost: true))->asForm()->post($url, $params);
 
         if ($response->successful() && null !== ($data = $response->json())) return $data;
         if (!in_array($response->status(), [401, 403])) {
             throw new Exception("Gingr POST request failed [{$response->status()}]: $url", $response->status());
         }
 
-        $response = Http::withHeaders($this->gingrHeaders(fresh: true))->asForm()->post($url, $params);
+        $response = Http::withHeaders($this->gingrHeaders(fresh: true, isPost: true))->asForm()->post($url, $params);
 
         if (!$response->successful()) {
             throw new Exception("Gingr POST request failed [{$response->status()}]: $url", $response->status());
@@ -127,17 +127,16 @@ class FetchDataService
     public function authenticateUser(string $username, string $password): array
     {
         $jar = new CookieJar();
-        $headers = $this->loginHeaders();
 
         $loginPage = Http::withOptions(['cookies' => $jar])
-            ->withHeaders($headers)
+            ->withHeaders($this->loginHeaders())
             ->get(config('services.gingr.uris.login'));
 
         preg_match('/<input[^>]+name=["\']gingr_csrf_token["\'][^>]+value=["\']([^"\']+)["\']/', $loginPage->body(), $m);
         $csrfToken = $m[1] ?? null;
 
         Http::withOptions(['cookies' => $jar])
-            ->withHeaders($headers)
+            ->withHeaders($this->loginHeaders(isPost: true))
             ->asForm()
             ->post(config('services.gingr.uris.login'), [
                 'identity' => $username,
@@ -168,8 +167,16 @@ class FetchDataService
             'Cookie' => $cookieHeader,
             'X-Requested-With' => 'XMLHttpRequest',
             'Accept' => 'application/json, text/javascript, */*; q=0.01',
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'Origin' => config('services.gingr.uris.base'),
             'User-Agent' => self::USER_AGENT,
             'Referer' => config('services.gingr.uris.dashboard'),
+            'sec-ch-ua' => self::SEC_CH_UA,
+            'sec-ch-ua-mobile' => '?0',
+            'sec-ch-ua-platform' => '"Windows"',
+            'Sec-Fetch-Site' => 'same-origin',
+            'Sec-Fetch-Mode' => 'cors',
+            'Sec-Fetch-Dest' => 'empty',
         ])->asForm()->post($url, $params);
 
         if (!$response->successful()) {
@@ -190,8 +197,16 @@ class FetchDataService
             'Cookie' => $cookieHeader,
             'X-Requested-With' => 'XMLHttpRequest',
             'Accept' => 'application/json, text/javascript, */*; q=0.01',
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'Origin' => config('services.gingr.uris.base'),
             'User-Agent' => self::USER_AGENT,
             'Referer' => config('services.gingr.uris.dashboard'),
+            'sec-ch-ua' => self::SEC_CH_UA,
+            'sec-ch-ua-mobile' => '?0',
+            'sec-ch-ua-platform' => '"Windows"',
+            'Sec-Fetch-Site' => 'same-origin',
+            'Sec-Fetch-Mode' => 'cors',
+            'Sec-Fetch-Dest' => 'empty',
         ])->asForm()->post($url, $params);
 
         if (!$response->successful()) {
@@ -227,9 +242,9 @@ class FetchDataService
         return $response->body();
     }
 
-    private function loginHeaders(): array
+    private function loginHeaders(bool $isPost = false): array
     {
-        return [
+        $headers = [
             'User-Agent' => self::USER_AGENT,
             'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
             'Accept-Language' => 'en-US,en;q=0.9',
@@ -240,15 +255,17 @@ class FetchDataService
             'Sec-Fetch-Mode' => 'navigate',
             'Sec-Fetch-Dest' => 'document',
         ];
+        if ($isPost) $headers['Origin'] = config('services.gingr.uris.base');
+        return $headers;
     }
 
-    private function gingrHeaders(bool $fresh = false): array
+    private function gingrHeaders(bool $fresh = false, bool $isPost = false): array
     {
         if ($fresh) Cache::forget('gingr_session_cookies');
         $cookies = Cache::get('gingr_session_cookies') ?? $this->authenticate();
         $cookieHeader = collect($cookies)->map(fn($v, $n) => "$n=$v")->implode('; ');
 
-        return [
+        $headers = [
             'Cookie' => $cookieHeader,
             'X-Requested-With' => 'XMLHttpRequest',
             'Accept' => 'application/json, text/javascript, */*; q=0.01',
@@ -262,6 +279,8 @@ class FetchDataService
             'Sec-Fetch-Mode' => 'cors',
             'Sec-Fetch-Dest' => 'empty',
         ];
+        if ($isPost) $headers['Origin'] = config('services.gingr.uris.base');
+        return $headers;
     }
 
     /**
@@ -280,7 +299,7 @@ class FetchDataService
         $csrfToken = $m[1] ?? null;
 
         $response = Http::withOptions(['cookies' => $jar])
-            ->withHeaders($this->loginHeaders())
+            ->withHeaders($this->loginHeaders(isPost: true))
             ->asForm()
             ->post(config('services.gingr.uris.login'), [
                 'identity' => config('services.gingr.username'),
