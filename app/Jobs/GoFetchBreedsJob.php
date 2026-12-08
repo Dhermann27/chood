@@ -16,6 +16,11 @@ class GoFetchBreedsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     public function handle(FetchDataService $fetchDataService): void
     {
         try {

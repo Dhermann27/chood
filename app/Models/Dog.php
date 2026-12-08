@@ -23,9 +23,13 @@ class Dog extends Model
     protected $fillable = ['order_id', 'account_id', 'pet_id', 'firstname', 'lastname', 'display_name', 'gender',
         'photoUri', 'weight', 'yard_id', 'cabin_id', 'housing_code', 'checkin', 'checkout', 'checked_out_at',
         'food_type', 'feeding_method', 'feeding_notes', 'services_string', 'owner_id', 'color', 'breed',
+        'last_checked_at',
     ];
 
-    protected $casts = ['checkin' => 'datetime', 'checkout' => 'datetime', 'checked_out_at' => 'datetime'];
+    protected $casts = [
+        'checkin' => 'datetime', 'checkout' => 'datetime', 'checked_out_at' => 'datetime',
+        'last_checked_at' => 'datetime',
+    ];
 
     protected $appends = ['is_boarding', 'is_daycare', 'is_interview', 'size_letter', 'left_icons', 'right_icons'];
 

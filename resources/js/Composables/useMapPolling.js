@@ -5,10 +5,15 @@ export function useMapPolling(url, intervalMs, onData) {
     const localChecksum = ref('');
     let intervalId = null;
     let isFetching = false;
+    let pendingRestart = false;
 
     async function poll() {
-        if (isFetching) return;
+        if (isFetching) {
+            pendingRestart = true;
+            return;
+        }
         isFetching = true;
+        pendingRestart = false;
         try {
             const response = await axios.get(url + localChecksum.value);
             if (response.data && localChecksum.value !== response.data?.checksum) {
@@ -19,6 +24,7 @@ export function useMapPolling(url, intervalMs, onData) {
             console.error('Polling error:', error);
         } finally {
             isFetching = false;
+            if (pendingRestart) poll();
         }
     }
 

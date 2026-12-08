@@ -226,7 +226,7 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
     function handleRotateStart() {
         const m = new Date().getMinutes();
         const until = m < 30 ? 30 - m : 90 - m;
-        const mins = until < 10 ? until + 60 : until;
+        const mins = Math.min(until < 15 ? until + 60 : until, 65);
         const timerType = breakTypes?.find(bt => bt.behavior === 'countdown' && bt.duration_minutes === null);
         if (!timerType) return;
         onInteraction?.();
@@ -239,8 +239,10 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
     function handleNoCabinAssign() {
         onInteraction?.();
         showNoCabinWarning.value = false;
-        savedNoCabinDog.value = targets.value.dogsToAssign.find(d => !d.cabin_id) ?? null;
-        savedBreakDogs.value = targets.value.dogsToAssign.filter(d => d.cabin_id);
+        const noCabinDogs = targets.value.dogsToAssign.filter(d => !d.cabin_id);
+        const withCabinDogs = targets.value.dogsToAssign.filter(d => d.cabin_id);
+        savedNoCabinDog.value = noCabinDogs[0] ?? null;
+        savedBreakDogs.value = [...withCabinDogs, ...noCabinDogs.slice(1)];
         targets.value = {
             ...targets.value,
             dogsToAssign: savedNoCabinDog.value ? [savedNoCabinDog.value] : [],
@@ -277,12 +279,6 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         if (!selectedReturnDogs.value.length) return;
         onInteraction?.();
         todo.value = 'returnToYard';
-        nextStep();
-    }
-
-    function handleBreakDogDelete(dog) {
-        targets.value.dogsToAssign = dog;
-        todo.value = `markReturned/${dog.id}`;
         nextStep();
     }
 
@@ -341,16 +337,21 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
             }
         }
         if (todo.value === 'returnToYard') selectedReturnDogs.value = [];
+        const assignedCabinId = targets.value.cabin_id;
         targets.value = emptyTargets();
         if (todo.value.includes('markReturned') || todo.value === 'returnToYard') todo.value = 'startBreak';
         if (todo.value === 'clearFeedingCabin') todo.value = 'assignFeedingCabin';
         step.value = action === 'Done' ? 1 : 3;
         if (savedBreakDogs.value.length > 0 || savedNoCabinDog.value) {
-            targets.value.dogsToAssign = [...savedBreakDogs.value, ...(savedNoCabinDog.value ? [savedNoCabinDog.value] : [])];
+            const updatedNoCabinDog = savedNoCabinDog.value && assignedCabinId
+                ? {...savedNoCabinDog.value, cabin_id: assignedCabinId}
+                : savedNoCabinDog.value;
+            targets.value.dogsToAssign = [...savedBreakDogs.value, ...(updatedNoCabinDog ? [updatedNoCabinDog] : [])];
             savedBreakDogs.value = [];
             savedNoCabinDog.value = null;
             todo.value = 'startBreak';
             step.value = 3;
+            if (targets.value.dogsToAssign.some(d => !d.cabin_id)) showNoCabinWarning.value = true;
         }
     }
 
@@ -405,7 +406,6 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         handleRotateStart,
         handleNoCabinAssign,
         handleNoCabinDismiss,
-        handleBreakDogDelete,
         toggleReturnDog,
         selectAllReturnDogs,
         handleReturnSubmit,

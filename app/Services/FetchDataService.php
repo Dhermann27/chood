@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Http;
 
 class FetchDataService
 {
-    const string USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
+    const string USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    const string SEC_CH_UA = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"';
 
     /**
      * @throws Exception
@@ -126,7 +127,7 @@ class FetchDataService
     public function authenticateUser(string $username, string $password): array
     {
         $jar = new CookieJar();
-        $headers = ['User-Agent' => self::USER_AGENT];
+        $headers = $this->loginHeaders();
 
         $loginPage = Http::withOptions(['cookies' => $jar])
             ->withHeaders($headers)
@@ -226,6 +227,21 @@ class FetchDataService
         return $response->body();
     }
 
+    private function loginHeaders(): array
+    {
+        return [
+            'User-Agent' => self::USER_AGENT,
+            'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'sec-ch-ua' => self::SEC_CH_UA,
+            'sec-ch-ua-mobile' => '?0',
+            'sec-ch-ua-platform' => '"Windows"',
+            'Sec-Fetch-Site' => 'same-origin',
+            'Sec-Fetch-Mode' => 'navigate',
+            'Sec-Fetch-Dest' => 'document',
+        ];
+    }
+
     private function gingrHeaders(bool $fresh = false): array
     {
         if ($fresh) Cache::forget('gingr_session_cookies');
@@ -236,8 +252,15 @@ class FetchDataService
             'Cookie' => $cookieHeader,
             'X-Requested-With' => 'XMLHttpRequest',
             'Accept' => 'application/json, text/javascript, */*; q=0.01',
+            'Accept-Language' => 'en-US,en;q=0.9',
             'User-Agent' => self::USER_AGENT,
             'Referer' => config('services.gingr.uris.dashboard'),
+            'sec-ch-ua' => self::SEC_CH_UA,
+            'sec-ch-ua-mobile' => '?0',
+            'sec-ch-ua-platform' => '"Windows"',
+            'Sec-Fetch-Site' => 'same-origin',
+            'Sec-Fetch-Mode' => 'cors',
+            'Sec-Fetch-Dest' => 'empty',
         ];
     }
 
@@ -247,18 +270,17 @@ class FetchDataService
     private function authenticate(): array
     {
         $jar = new CookieJar();
-        $headers = ['User-Agent' => self::USER_AGENT];
 
         // GET login page to receive CSRF token
         $loginPage = Http::withOptions(['cookies' => $jar])
-            ->withHeaders($headers)
+            ->withHeaders($this->loginHeaders())
             ->get(config('services.gingr.uris.login'));
 
         preg_match('/<input[^>]+name=["\']gingr_csrf_token["\'][^>]+value=["\']([^"\']+)["\']/', $loginPage->body(), $m);
         $csrfToken = $m[1] ?? null;
 
         $response = Http::withOptions(['cookies' => $jar])
-            ->withHeaders($headers)
+            ->withHeaders($this->loginHeaders())
             ->asForm()
             ->post(config('services.gingr.uris.login'), [
                 'identity' => config('services.gingr.username'),

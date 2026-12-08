@@ -36,6 +36,7 @@ return new class extends Migration {
             $table->foreignId('owner_id')->nullable()->constrained('owners')->nullOnDelete();
             $table->string('color')->nullable();
             $table->string('breed')->nullable();
+            $table->timestamp('last_checked_at')->useCurrent();
             $table->timestamps();
         });
         DB::update('ALTER TABLE dogs AUTO_INCREMENT = 1000');

@@ -23,6 +23,11 @@ class GoFetchServiceListJob implements ShouldQueue, ShouldBeUnique
     {
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     public function handle(FetchDataService $fetchDataService): void
     {
         $location = config('services.gingr.location_id');
@@ -65,6 +70,9 @@ class GoFetchServiceListJob implements ShouldQueue, ShouldBeUnique
         }
 
         Log::info('GoFetchServiceListJob: synced ' . count($seen) . ' services.');
+
+        $delay = config('services.gingr.queue_delay');
+        usleep(mt_rand($delay, $delay + 1000) * 1000);
     }
 
 }

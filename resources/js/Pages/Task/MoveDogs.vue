@@ -159,8 +159,12 @@ function undoMoves() {
 }
 
 function submitMoves() {
-    if (!Object.keys(pendingMoves.value).length) return;
-    emit('submit', pendingMoves.value);
+    const allMoves = {};
+    Object.entries(yardTiles.value).forEach(([yardId, dogs]) => {
+        dogs.forEach(d => { allMoves[d.id] = Number(yardId); });
+    });
+    if (!Object.keys(allMoves).length) return;
+    emit('submit', allMoves);
 }
 
 watch(() => [moveDogYards.value, props.dogs], rebuildYardTiles, {deep: true, immediate: true});

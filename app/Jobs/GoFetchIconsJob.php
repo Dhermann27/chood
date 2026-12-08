@@ -31,6 +31,11 @@ class GoFetchIconsJob implements ShouldQueue, ShouldBeUnique
         return 'icons';
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     public function handle(FetchDataService $fetchDataService): void
     {
         $url = config('services.gingr.uris.icons');
@@ -80,5 +85,8 @@ class GoFetchIconsJob implements ShouldQueue, ShouldBeUnique
         if (!empty($rows)) {
             DB::table('dog_icons')->insertOrIgnore($rows);
         }
+
+        $delay = config('services.gingr.queue_delay');
+        usleep(mt_rand($delay, $delay + 1000) * 1000);
     }
 }

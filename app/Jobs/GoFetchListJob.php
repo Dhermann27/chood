@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Enums\HousingServiceCodes;
+use App\Enums\YardIds;
 use App\Models\Cabin;
 use App\Models\CleaningStatus;
 use App\Models\Dog;
@@ -32,6 +33,11 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
         $this->onQueue('high');
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     public function shouldDispatch(): bool
     {
         return !app()->isDownForMaintenance();
@@ -58,6 +64,7 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
         $dispatchedOwnerIds = [];
         $seenTypeIds = [];
         $listChanged = false;
+        $newDogDelay = 0;
 
         foreach ($output['data'] as $row) {
             if (!empty($row['type_id']) && !isset($seenTypeIds[$row['type_id']])) {
@@ -76,14 +83,20 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
                 ])
             );
             if ($dog->wasRecentlyCreated) {
+                $dog->update(['yard_id' => ($dog->weight >= 30 ? YardIds::LARGE : YardIds::SMALL)->value]);
                 $listChanged = true;
             }
             $activePetIds[] = $dog->pet_id;
             $activeOwnerIds[] = $row['o_id'];
 
             if (!in_array($row['o_id'], $dispatchedOwnerIds)) {
-                GoFetchAnimalDataJob::dispatch($row['o_id']);
                 $dispatchedOwnerIds[] = $row['o_id'];
+                if ($dog->wasRecentlyCreated) {
+                    GoFetchAnimalDataJob::dispatch($row['o_id'])->delay(now()->addSeconds($newDogDelay));
+                    $newDogDelay += config('services.gingr.new_dog_delay');
+                } elseif (!$dog->last_checked_at || $dog->last_checked_at->lt(now()->subMinutes(10))) {
+                    GoFetchAnimalDataJob::dispatch($row['o_id']);
+                }
             }
         }
 

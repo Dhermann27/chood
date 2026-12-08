@@ -45,6 +45,8 @@ return [
         'username' => env('GINGR_USERNAME'),
         'password' => env('GINGR_PASSWORD'),
         'queue_delay' => env('QUEUE_DELAY'),
+        'new_dog_delay' => env('NEW_DOG_DELAY', 10),
+        'job_backoff' => env('JOB_BACKOFF', 300),
         'location_id' => env('GINGR_LOCATION_ID', 3),
         'ids' => [
             'service_types' => array_map('intval', array_filter(array_map('trim', explode(',', env('GINGR_SERVICE_TYPE_IDS', ''))))),

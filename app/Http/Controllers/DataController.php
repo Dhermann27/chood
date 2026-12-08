@@ -286,19 +286,22 @@ class DataController extends Controller
 
         $preset = RotationSettings::get();
         $isMidday = $hour >= 11 && $hour < 13;
+        $isCallout = $hour < 8 || $now->minute >= 50;
+        $nextHour = $hour + 1;
+        $displayMidday = ($isCallout && $now->minute >= 50)
+            ? ($nextHour >= 11 && $nextHour < 13)
+            : $isMidday;
 
         $dogs = $this->getDogs(false, $size);
         $dogs->each(fn($d) => $d->hideYardIcon = true);
 
-        $yardCount = count($preset->allowedYards($isMidday));
+        $yardCount = count($preset->allowedYards($displayMidday));
         $groupBy = ($yardCount >= 4 || ($yardCount === 3 && $size === 'large')) ? function ($dog) use ($size) {
             if ($size === 'large' && in_array($dog->yard_id, [YardIds::SMALL->value, YardIds::MEDIUM->value])) return YardIds::LARGE->value;
             if ($size !== 'large' && in_array($dog->yard_id, [YardIds::LARGE->value, YardIds::ACTIVE->value])) return YardIds::SMALL->value;
             return $dog->yard_id ?? ($size === 'large' ? 1001 : 1000);
         } : fn($dog) => 'all';
         $dogsByGroup = $dogs->values()->groupBy($groupBy);
-
-        $isCallout = $hour < 8 || $now->minute >= 50;
         $calloutTime = null;
 
         $assignments = EmployeeYardRotation::join('rotations', 'employee_yard_rotations.rotation_id', '=', 'rotations.id')

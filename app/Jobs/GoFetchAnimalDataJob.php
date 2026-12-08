@@ -35,6 +35,11 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
         return 'animal_owner' . $this->ownerId;
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     public function handle(FetchDataService $fetchDataService): void
     {
         $url = config('services.gingr.uris.ownerData') . $this->ownerId;
@@ -97,6 +102,8 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
             $this->getMedications($petId, $animal, $timeslots);
             $this->getFeedings($petId, $feedingSchedule, $timeslots);
         }
+
+        Dog::where('account_id', $this->ownerId)->whereNull('checked_out_at')->update(['last_checked_at' => now()]);
 
         $delay = config('services.gingr.queue_delay');
         usleep(mt_rand($delay, $delay + 1000) * 1000);

@@ -22,6 +22,11 @@ class GoFetchSectionCountsJob implements ShouldQueue, ShouldBeUnique
         $this->onQueue('high');
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     /**
      * @throws Exception
      */
@@ -38,5 +43,8 @@ class GoFetchSectionCountsJob implements ShouldQueue, ShouldBeUnique
             'checkin_today' => (int)($response['data']['expected_today'] ?? 0),
             'checkout_today' => (int)($response['data']['going_home_today'] ?? 0),
         ], now()->endOfDay());
+
+        $delay = config('services.gingr.queue_delay');
+        usleep(mt_rand($delay, $delay + 1000) * 1000);
     }
 }

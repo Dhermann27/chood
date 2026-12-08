@@ -33,6 +33,11 @@ class GoFetchReportDogJob implements ShouldBeUnique, ShouldQueue
         return "report_dog_{$this->ownerId}_{$this->date}";
     }
 
+    public function backoff(): int
+    {
+        return (int) config('services.gingr.job_backoff');
+    }
+
     /**
      * @throws Exception
      */

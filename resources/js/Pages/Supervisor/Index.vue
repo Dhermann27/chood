@@ -67,7 +67,7 @@ const {restart: restartTask} = useMapPolling('/supervisor/data/', 10000, (data) 
 
 restartRef.fn = restartTask;
 
-const {poll: pollMealmap} = useMapPolling('/api/mealmap/', 15000, (data) => {
+const {restart: restartMealmap} = useMapPolling('/api/mealmap/', 15000, (data) => {
     mealmapAssignments.value = {...(data.assignments ?? {})};
     mealmapBreaks.value = {...(data.breaks ?? {})};
     mealmapEmployees.value = data.employees ?? [];
@@ -285,7 +285,7 @@ const {poll: pollMealmap} = useMapPolling('/api/mealmap/', 15000, (data) => {
                         :yard-presets="props.yardPresets"
                         :selected-preset="mealmapSelectedPreset"
                         :foh-staff="mealmapFohStaff"
-                        @saved="pollMealmap()"/>
+                        @saved="restartMealmap()"/>
                 </div>
             </template>
 
@@ -296,7 +296,7 @@ const {poll: pollMealmap} = useMapPolling('/api/mealmap/', 15000, (data) => {
                     <BreakScheduleTable
                         :employees="mealmapBreaks"
                         :readonly="false"
-                        @saved="pollMealmap()"/>
+                        @saved="restartMealmap()"/>
                 </div>
             </template>
 
