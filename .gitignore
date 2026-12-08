@@ -22,3 +22,5 @@ yarn-error.log
 database/seeders/*TestSeeder.php
 /deploy-pi.sh
 deploy-pi.sh
+deploy-pi.sh
+deploy-pi.sh
