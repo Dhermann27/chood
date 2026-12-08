@@ -20,3 +20,5 @@ yarn-error.log
 /.idea
 /.vscode
 database/seeders/*TestSeeder.php
+/deploy-pi.sh
+deploy-pi.sh
