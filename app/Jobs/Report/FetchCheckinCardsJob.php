@@ -20,6 +20,7 @@ class FetchCheckinCardsJob implements ShouldQueue
     public function __construct(
         public readonly string $reportId,
         public readonly string $date,
+        public readonly bool $includeInHouse = false,
     )
     {
         $this->onQueue('high');
@@ -56,8 +57,8 @@ class FetchCheckinCardsJob implements ShouldQueue
             }
         }
 
-        // For today, include in-house boarders not already listed
-        if ($this->date === now()->toDateString()) {
+        // Optionally include in-house boarders not already listed (off by default)
+        if ($this->includeInHouse && $this->date === now()->toDateString()) {
             $boardingCodes = [HousingServiceCodes::BRDC->value, HousingServiceCodes::BRDL->value];
             $inHouse = Dog::with(['feedings', 'medications.timeslot', 'allergies', 'owner', 'cabin'])
                 ->inHouse()->whereIn('housing_code', $boardingCodes)->whereNotIn('pet_id', array_keys($seenPetIds))->get();

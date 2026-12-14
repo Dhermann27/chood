@@ -4,6 +4,7 @@ import {computed, onMounted, onUnmounted, ref} from 'vue';
 import axios from 'axios';
 
 const date = ref(new Date().toLocaleDateString('en-CA'));
+const includeInHouse = ref(false);
 const started = ref(false);
 const errorMessage = ref(null);
 const cards = ref([]);
@@ -43,7 +44,7 @@ async function handleSubmit() {
 
     try {
         const response = await axios.post('/reports/checkin/fetch',
-            {date: date.value},
+            {date: date.value, include_in_house: includeInHouse.value},
             {headers: {'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')}}
         );
         pollResults(response.data.id);
@@ -158,6 +159,10 @@ function printCards() {
                         <input v-model="date" type="date" id="date" required
                                class="w-full mt-1 px-4 py-2 border border-greyhound rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-caregiver"/>
                     </div>
+                    <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-greyhound whitespace-nowrap pb-2">
+                        <input type="checkbox" v-model="includeInHouse" class="w-4 h-4"/>
+                        Include already in-house
+                    </label>
                     <button type="submit" :disabled="started"
                             class="px-6 py-2 text-white bg-caregiver rounded-lg shadow-sm disabled:opacity-50">
                         {{ started ? 'Loading…' : 'Generate' }}

@@ -41,14 +41,14 @@ class ReportController extends Controller
 
     public function fetchCheckin(Request $request): JsonResponse
     {
-        $validated = $request->validate(['date' => 'required|date']);
+        $validated = $request->validate(['date' => 'required|date', 'include_in_house' => 'boolean']);
 
         $report = Report::updateOrCreate(
             ['username' => 'checkin', 'report_date' => $validated['date']],
             ['data' => ['complete' => false]]
         );
 
-        FetchCheckinCardsJob::dispatch((string)$report->id, $validated['date']);
+        FetchCheckinCardsJob::dispatch((string)$report->id, $validated['date'], (bool)($validated['include_in_house'] ?? false));
 
         return response()->json($report);
     }
