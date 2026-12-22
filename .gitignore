@@ -24,4 +24,3 @@ yarn-error.log
 database/seeders/*TestSeeder.php
 /deploy-pi.sh
 .DS_Store
-/public/images/staff/*
