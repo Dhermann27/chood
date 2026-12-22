@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Exception;
 use GuzzleHttp\Cookie\CookieJar;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
@@ -257,6 +258,11 @@ class FetchDataService
         ];
         if ($isPost) $headers['Origin'] = config('services.gingr.uris.base');
         return $headers;
+    }
+
+    public function fetchPhoto(string $url): Response
+    {
+        return Http::withHeaders($this->gingrHeaders())->timeout(10)->get($url);
     }
 
     private function gingrHeaders(bool $fresh = false, bool $isPost = false): array

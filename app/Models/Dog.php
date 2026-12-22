@@ -35,7 +35,16 @@ class Dog extends Model
 
     public function getPhotoUriAttribute(?string $value): ?string
     {
-        return $value ? '/photos/' . basename($value) : null;
+        return $value ? '/photos/' . basename(parse_url($value, PHP_URL_PATH)) : null;
+    }
+
+    public function attributesToArray(): array
+    {
+        $attributes = parent::attributesToArray();
+        if (!empty($attributes['photoUri'])) {
+            $attributes['photoUri'] = '/photos/' . basename(parse_url($attributes['photoUri'], PHP_URL_PATH));
+        }
+        return $attributes;
     }
 
     public function getSizeLetterAttribute(): string

@@ -30,16 +30,15 @@ class MapController extends Controller
     public function rowmap($row): Response
     {
         // 0 means First rowmap
-        return Inertia::render('Rowmap' . $row, [
+        return Inertia::render('Rowmap/' . ucfirst($row), [
             'cabins' => $this->getCabins(self::ROW_VIEWS[$row][0], self::ROW_VIEWS[$row][1], self::ROW_VIEWS[$row][2]),
         ]);
     }
 
     public function yardmap($size): Response
     {
-        return Inertia::render('Yardmap/Yardmap', [
+        return Inertia::render('Yardmap', [
             'size' => $size,
-            'photoUri' => config('services.gingr.uris.photo'),
             'yardOrder' => Yard::pluck('display_order', 'id'),
         ]);
     }

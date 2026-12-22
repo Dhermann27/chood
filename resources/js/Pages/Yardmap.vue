@@ -3,13 +3,12 @@ import {Head} from '@inertiajs/vue3';
 import {computed, nextTick, onBeforeUnmount, onMounted, ref} from 'vue';
 import {formatTime, getFittedFontSize, getNewGifAndPosition} from "@/utils.js";
 import {useMapPolling} from "@/Composables/useMapPolling.js";
-import GroupGrid from './GroupGrid.vue';
+import GroupGrid from '@/Components/chood/GroupGrid.vue';
 
 const DIVIDER_W = 40;
 
 const props = defineProps({
     size: String,
-    photoUri: String,
     yardOrder: Object,
 });
 const dogsByGroup = ref({});

@@ -21,6 +21,7 @@ use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -96,6 +97,7 @@ class TaskController extends Controller
             'employees' => $employees,
             'sectionCounts' => array_merge($sectionCounts, ['in_house' => Dog::inHouse()->count()]),
             'checksum' => $new_checksum,
+            'deploy_id' => Cache::get('deploy_id', 0),
         ]);
     }
 

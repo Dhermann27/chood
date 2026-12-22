@@ -172,7 +172,7 @@ class ReportController extends Controller
             ->sortBy('firstname')
             ->values();
 
-        return Inertia::render('DailyReports', [
+        return Inertia::render('Reports/DailyReports', [
             'date' => $today->format('l, F j, Y'),
             'iso_date' => $isoDate,
             'pending_pet_ids' => $pendingPetIds,

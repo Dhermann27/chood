@@ -23,6 +23,5 @@ yarn-error.log
 /.vscode
 database/seeders/*TestSeeder.php
 /deploy-pi.sh
-deploy-pi.sh
-deploy-pi.sh
-deploy-pi.sh
+.DS_Store
+/public/images/staff/*

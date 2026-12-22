@@ -20,7 +20,6 @@ use Illuminate\Queue\SerializesModels;
 use App\Traits\ParsesAnimalNotes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
@@ -102,7 +101,7 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
             $this->getAllergies($petId, $animal['allergies'] ?? null);
             $this->getMedications($petId, $animal, $timeslots);
             $this->getFeedings($petId, $feedingSchedule, $timeslots);
-            $this->cachePhoto($dog);
+            $this->cachePhoto($dog, $fetchDataService);
         }
 
         Dog::where('account_id', $this->ownerId)->whereNull('checked_out_at')->update(['last_checked_at' => now()]);
@@ -111,18 +110,20 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
         usleep(mt_rand($delay, $delay + 1000) * 1000);
     }
 
-    private function cachePhoto(Dog $dog): void
+    private function cachePhoto(Dog $dog, FetchDataService $fetchDataService): void
     {
         $rawUrl = $dog->getRawOriginal('photoUri');
         if (!$rawUrl) return;
 
-        $path = public_path('photos/' . basename($rawUrl));
+        $path = public_path('photos/' . basename(parse_url($rawUrl, PHP_URL_PATH)));
         if (file_exists($path)) return;
 
         try {
-            $response = Http::timeout(10)->get($rawUrl);
+            $response = $fetchDataService->fetchPhoto($rawUrl);
             if ($response->successful()) {
                 file_put_contents($path, $response->body());
+            } else {
+                Log::warning("GoFetchAnimalDataJob: photo cache failed [{$response->status()}] for pet {$dog->pet_id}: $rawUrl");
             }
         } catch (Exception $e) {
             Log::warning("GoFetchAnimalDataJob: photo cache failed for pet {$dog->pet_id}: " . $e->getMessage());

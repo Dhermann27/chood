@@ -5,7 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import Map from "@/Components/chood/Map.vue";
 import Multiselect from "vue-multiselect";
 import {ControlSchemes} from "@/controlSchemes.js";
-import MoveDogs from "@/Pages/Task/MoveDogs.vue";
+import MoveDogs from "@/Components/chood/MoveDogs.vue";
 import {useMapPolling} from "@/Composables/useMapPolling.js";
 import {useTaskFlow} from "@/Composables/useTaskFlow.js";
 import DogMultiselectOption from "@/Components/chood/DogMultiselectOption.vue";
@@ -50,7 +50,7 @@ provide('taskFlow', flow);
 const {
     dogs, employees, openYards, statuses, statusMessage, statusClass, todo, staffImageCache, targets, step,
     showNoCabinWarning, empColumns, empRows, dogsByCabin, moveDogEnabled, feedingCabinEnabled, dogsWithCabinMates,
-    markReturnedIsWalked, breakStatus, preloadStaffPhoto, preloadDogPhotos, prevStep, nextStep,
+    markReturnedLabel, breakStatus, preloadStaffPhoto, preloadDogPhotos, prevStep, nextStep,
     handleEmployeeClick, handleTaskClick, handleTargetClick, handleFeedingDogUpdate, handleAssignDogUpdate,
     handleNoCabinAssign, handleNoCabinDismiss, selectedReturnDogs, toggleReason, handleYardChange, handleFinishAction,
 } = flow;
@@ -63,7 +63,7 @@ const {restart: restartTask} = useMapPolling('/supervisor/data/', 10000, (data) 
     sectionCounts.value = data.sectionCounts ?? sectionCounts.value;
     employees.value?.forEach(preloadStaffPhoto);
     preloadDogPhotos(dogs.value);
-});
+}, {reloadOnDeploy: true});
 
 restartRef.fn = restartTask;
 
@@ -343,7 +343,7 @@ const {restart: restartMealmap} = useMapPolling('/api/mealmap/', 15000, (data) =
                         </template>
                         <template v-else-if="todo.includes('markReturned')">
                             {{ targets.dogsToAssign.display_name }}
-                            {{ markReturnedIsWalked ? 'has been walked' : 'is back in yard' }}, right?
+                            {{ markReturnedLabel }}, right?
                         </template>
                         <template v-else-if="todo === 'clearFeedingCabin'">
                             Clear {{ targets.dummy_display_name }}'s feeding cabin, right?

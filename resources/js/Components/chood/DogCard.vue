@@ -109,7 +109,7 @@ const breakTimeLeft = computed(() => {
                 percentRemaining: 1,
                 expired: timeForWalk,
                 showAlertIcon: timeForWalk,
-                expiredLabel: bt.short_label === 'TRN' ? 'Ready for Walk' : 'Return to Yard',
+                expiredLabel: 'Time for a Walk',
             };
         }
         case 'grm_fsg':
@@ -135,7 +135,7 @@ const breakTimeLeft = computed(() => {
 function preloadImage(dog) {
     if (dog.photoUri && !imageCache.value.has(dog.photoUri)) {
         const img = new Image();
-        img.onload = () => imageCache.value.add(dog.photoUri);
+        img.onload = () => { imageCache.value = new Set([...imageCache.value, dog.photoUri]); };
         img.onerror = () => console.warn('Failed to load image:', dog.photoUri);
         img.src = dog.photoUri;
     }

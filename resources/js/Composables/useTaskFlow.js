@@ -73,19 +73,26 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         return eligible.filter(d => counts[d.cabin_id] > 1);
     });
     const feedingCabinEnabled = computed(() => dogsWithCabinMates.value.length > 0);
-    const markReturnedIsWalked = computed(() => {
+    const markReturnedLabel = computed(() => {
         const dog = targets.value.dogsToAssign;
         const rb = dog?.active_rest_break;
-        if (rb?.break_type?.behavior !== 'walks_only' || !rb?.started_at) return false;
-        const elapsed = (Date.now() - new Date(rb.started_at).getTime()) / 60000;
-        return elapsed >= rb.break_type.duration_minutes;
+        const behavior = rb?.break_type?.behavior;
+        if (rb?.started_at) {
+            const elapsed = (Date.now() - new Date(rb.started_at).getTime()) / 60000;
+            if (behavior === 'walks_only' && elapsed >= rb.break_type.duration_minutes) return 'has been walked';
+            if (behavior === 'grm_bath' && elapsed >= rb.break_type.duration_minutes) return 'has been checked';
+        }
+        return 'is back in yard';
     });
     const breakStatus = computed(() => {
         const bt = breakTypes?.find(t => t.id === targets.value.break_type_id);
         if (!bt) return 'on break';
-        if (bt.behavior === 'lunch') return 'on lunch break';
-        if (bt.behavior === 'unlimited') return `in ${bt.label}`;
+        if (bt.behavior === 'lunch') return 'is on lunch until 1pm';
+        if (bt.behavior === 'grm_fsg') return 'is getting a full-service groom';
+        if (bt.behavior === 'grm_bath') return 'is getting a spa service';
         if (bt.behavior === 'walks_only') return 'marked as walks only';
+        if (bt.label === 'Enrich') return 'is getting an enrichment';
+        if (bt.label === 'Rotate') return `is on rotation for ${targets.value.rest_minutes} minutes`;
         return `resting for ${targets.value.rest_minutes ?? bt.duration_minutes} minutes`;
     });
 
@@ -198,7 +205,8 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
 
     function handleBreakDogSelect(dog) {
         onInteraction?.();
-        if (!dog.cabin_id) showNoCabinWarning.value = true;
+        const bt = breakTypes?.find(t => t.id === targets.value.break_type_id);
+        if (!dog.cabin_id && bt?.behavior !== 'grm_fsg') showNoCabinWarning.value = true;
     }
 
     function handleBreakDogUpdate(breakTypeId) {
@@ -207,13 +215,14 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         targets.value.break_type_id = breakTypeId;
         targets.value.rest_minutes = null;
         targets.value.show_reasons = bt?.behavior === 'countdown' || bt?.label === 'EOD';
+        if (bt?.behavior === 'grm_fsg') showNoCabinWarning.value = false;
         if (targets.value.dogsToAssign.length > 0) nextStep();
     }
 
     function handleTimerStart() {
         const mins = parseInt(restMinutes.value);
         if (!mins || mins < 1) return;
-        const timerType = breakTypes?.find(bt => bt.behavior === 'countdown' && bt.duration_minutes === null);
+        const timerType = breakTypes?.find(bt => bt.label === 'Custom');
         if (!timerType) return;
         restMinutes.value = '';
         onInteraction?.();
@@ -226,11 +235,11 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
     function handleRotateStart() {
         const m = new Date().getMinutes();
         const until = m < 30 ? 30 - m : 90 - m;
-        const mins = Math.min(until < 15 ? until + 60 : until, 65);
-        const timerType = breakTypes?.find(bt => bt.behavior === 'countdown' && bt.duration_minutes === null);
-        if (!timerType) return;
+        const mins = Math.min(70, Math.max(10, until));
+        const rotateType = breakTypes?.find(bt => bt.label === 'Rotate');
+        if (!rotateType) return;
         onInteraction?.();
-        targets.value.break_type_id = timerType.id;
+        targets.value.break_type_id = rotateType.id;
         targets.value.rest_minutes = mins;
         targets.value.show_reasons = false;
         if (targets.value.dogsToAssign.length > 0) nextStep();
@@ -259,6 +268,11 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         onInteraction?.();
         showNoCabinWarning.value = false;
         targets.value.dogsToAssign = targets.value.dogsToAssign.filter(d => d.cabin_id);
+    }
+
+    function handleNoCabinOverride() {
+        onInteraction?.();
+        showNoCabinWarning.value = false;
     }
 
     function toggleReturnDog(dog) {
@@ -387,7 +401,7 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         moveDogEnabled,
         feedingCabinEnabled,
         dogsWithCabinMates,
-        markReturnedIsWalked,
+        markReturnedLabel,
         breakStatus,
         preloadStaffPhoto,
         preloadDogPhotos,
@@ -406,6 +420,7 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         handleRotateStart,
         handleNoCabinAssign,
         handleNoCabinDismiss,
+        handleNoCabinOverride,
         toggleReturnDog,
         selectAllReturnDogs,
         handleReturnSubmit,

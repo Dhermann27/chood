@@ -5,7 +5,7 @@ import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import Map from "@/Components/chood/Map.vue";
 import Multiselect from "vue-multiselect";
 import {ControlSchemes} from "@/controlSchemes.js";
-import MoveDogs from "@/Pages/Task/MoveDogs.vue";
+import MoveDogs from "@/Components/chood/MoveDogs.vue";
 import {useMapPolling} from "@/Composables/useMapPolling.js";
 import {useTaskFlow} from "@/Composables/useTaskFlow.js";
 import DogMultiselectOption from "@/Components/chood/DogMultiselectOption.vue";
@@ -34,9 +34,9 @@ provide('taskFlow', flow);
 const {
     dogs, employees, openYards, statuses, statusMessage, statusClass, todo, staffImageCache, targets, step,
     showNoCabinWarning, empColumns, empRows, dogsByCabin, moveDogEnabled, feedingCabinEnabled, dogsWithCabinMates,
-    markReturnedIsWalked, breakStatus, preloadStaffPhoto, preloadDogPhotos, resetFlow, prevStep, nextStep,
+    markReturnedLabel, breakStatus, preloadStaffPhoto, preloadDogPhotos, resetFlow, prevStep, nextStep,
     handleEmployeeClick, handleTaskClick, handleTargetClick, handleFeedingDogUpdate, handleAssignDogUpdate,
-    handleNoCabinAssign, handleNoCabinDismiss, selectedReturnDogs, toggleReason, handleYardChange, handleFinishAction,
+    handleNoCabinAssign, handleNoCabinDismiss, handleNoCabinOverride, selectedReturnDogs, toggleReason, handleYardChange, handleFinishAction,
 } = flow;
 
 const {restart} = useMapPolling('/task/data/', 10000, (data) => {
@@ -46,7 +46,7 @@ const {restart} = useMapPolling('/task/data/', 10000, (data) => {
     statuses.value = data.statuses;
     employees.value?.forEach(preloadStaffPhoto);
     preloadDogPhotos(dogs.value);
-});
+}, {reloadOnDeploy: true});
 
 restartRef.fn = restart;
 
@@ -268,7 +268,7 @@ onUnmounted(() => clearInterval(idleInterval));
                         </template>
                         <template v-else-if="todo.includes('markReturned')">
                             {{ targets.dogsToAssign.display_name }}
-                            {{ markReturnedIsWalked ? 'has been walked' : 'is back in yard' }}, right?
+                            {{ markReturnedLabel }}, right?
                         </template>
                         <template v-else-if="todo === 'clearFeedingCabin'">
                             Clear {{ targets.dummy_display_name }}'s feeding cabin, right?
@@ -313,10 +313,10 @@ onUnmounted(() => clearInterval(idleInterval));
                         <FontAwesomeIcon :icon="['fas', 'house-circle-check']"/>
                         Assign Cabin
                     </button>
-                    <button @click="handleNoCabinDismiss"
-                            class="px-8 py-4 bg-greyhound text-white rounded-xl flex items-center gap-3">
-                        <FontAwesomeIcon :icon="['fas', 'xmark']"/>
-                        Cancel
+                    <button @click="handleNoCabinOverride"
+                            class="px-8 py-4 bg-alerted text-white rounded-xl flex items-center gap-3">
+                        <FontAwesomeIcon :icon="['fas', 'circle-exclamation']"/>
+                        Override
                     </button>
                 </div>
             </div>
