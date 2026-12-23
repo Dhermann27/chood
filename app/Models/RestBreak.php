@@ -11,6 +11,19 @@ class RestBreak extends Model
 {
     protected $fillable = ['pet_id', 'dog_name', 'dog_lastname', 'wiw_user_id', 'break_type_id', 'rest_minutes', 'started_at', 'ended_at'];
     protected $casts = ['started_at' => 'datetime', 'ended_at' => 'datetime'];
+    protected $appends = ['lunch_end_at'];
+
+    public function getLunchEndAtAttribute(): ?string
+    {
+        if ($this->breakType?->behavior !== 'lunch' || !$this->started_at) return null;
+        return $this->started_at
+            ->copy()
+            ->setTimezone(config('app.timezone'))
+            ->startOfDay()
+            ->setHour(13)
+            ->utc()
+            ->toIso8601String();
+    }
 
     public function breakType(): BelongsTo
     {

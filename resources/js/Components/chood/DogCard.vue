@@ -89,15 +89,26 @@ const breakTimeLeft = computed(() => {
             };
         }
         case 'lunch': {
-            const onePm = new Date(start);
-            onePm.setHours(13, 0, 0, 0);
+            const lunchEnd = rb.lunch_end_at ? new Date(rb.lunch_end_at) : null;
+            const onePm = (lunchEnd && !isNaN(lunchEnd.getTime())) ? lunchEnd : (() => { const d = new Date(start); d.setHours(13, 0, 0, 0); return d; })();
             const totalMinutes = Math.max(Math.ceil((onePm.getTime() - start.getTime()) / (60 * 1000)), 1);
-            const minutesLeft = Math.max(Math.ceil((onePm.getTime() - now.value) / (60 * 1000)), 0);
+            const minutesLeft = Math.ceil((onePm.getTime() - now.value) / (60 * 1000));
+            if (minutesLeft > 0) {
+                return {
+                    minutesLeft,
+                    percentElapsed: 1 - minutesLeft / totalMinutes,
+                    percentRemaining: minutesLeft / totalMinutes,
+                    expired: false,
+                    overrun: false,
+                };
+            }
+            const minutesOver = Math.floor((now.value - onePm.getTime()) / (60 * 1000));
             return {
-                minutesLeft,
-                percentElapsed: 1 - minutesLeft / totalMinutes,
-                percentRemaining: minutesLeft / totalMinutes,
-                expired: minutesLeft === 0,
+                minutesLeft: `+${minutesOver}`,
+                percentElapsed: 1,
+                percentRemaining: 0,
+                expired: true,
+                overrun: true,
             };
         }
         case 'walks_only': {

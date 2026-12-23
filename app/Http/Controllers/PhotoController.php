@@ -11,7 +11,7 @@ class PhotoController extends Controller
     public function serve(string $filename): RedirectResponse
     {
         $dog = Dog::whereNotNull('photoUri')
-            ->whereRaw("SUBSTRING_INDEX(photoUri, '?', 1) LIKE ?", ['%/' . $filename])
+            ->whereRaw("LOCATE(?, SUBSTRING_INDEX(photoUri, '?', 1)) > 0", ['/' . rawurlencode($filename)])
             ->first();
 
         if (!$dog) {
