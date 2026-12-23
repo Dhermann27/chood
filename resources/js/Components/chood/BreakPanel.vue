@@ -69,7 +69,7 @@ const {
         </button>
         <button @click="handleReturnSubmit" :disabled="selectedReturnDogs.length === 0"
                 class="px-4 py-2 text-lg rounded-2xl bg-crimson text-white disabled:opacity-40">
-            Return {{ selectedReturnDogs.length }} to Yard
+            Mark {{ selectedReturnDogs.length }} Dog{{ selectedReturnDogs.length !== 1 ? 's' : '' }}
         </button>
     </div>
 </template>

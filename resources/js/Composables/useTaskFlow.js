@@ -84,6 +84,19 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         }
         return 'is back in yard';
     });
+
+    const returnToYardConfirm = computed(() => {
+        const names = selectedReturnDogs.value.map(d => d.display_name).join(', ');
+        const allWalksOnlyExpired = selectedReturnDogs.value.length > 0 &&
+            selectedReturnDogs.value.every(d => {
+                const rb = d.active_rest_break;
+                if (rb?.break_type?.behavior !== 'walks_only' || !rb.started_at) return false;
+                const elapsed = (Date.now() - new Date(rb.started_at).getTime()) / 60000;
+                return elapsed >= rb.break_type.duration_minutes;
+            });
+        return allWalksOnlyExpired ? `Mark ${names} as walked` : `Return ${names} to yard`;
+    });
+
     const breakStatus = computed(() => {
         const bt = breakTypes?.find(t => t.id === targets.value.break_type_id);
         if (!bt) return 'on break';
@@ -402,6 +415,7 @@ export function useTaskFlow(breakTypes, {onInteraction, onSuccess} = {}) {
         feedingCabinEnabled,
         dogsWithCabinMates,
         markReturnedLabel,
+        returnToYardConfirm,
         breakStatus,
         preloadStaffPhoto,
         preloadDogPhotos,

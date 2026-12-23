@@ -50,7 +50,7 @@ provide('taskFlow', flow);
 const {
     dogs, employees, openYards, statuses, statusMessage, statusClass, todo, staffImageCache, targets, step,
     showNoCabinWarning, empColumns, empRows, dogsByCabin, moveDogEnabled, feedingCabinEnabled, dogsWithCabinMates,
-    markReturnedLabel, breakStatus, preloadStaffPhoto, preloadDogPhotos, prevStep, nextStep,
+    markReturnedLabel, returnToYardConfirm, breakStatus, preloadStaffPhoto, preloadDogPhotos, prevStep, nextStep,
     handleEmployeeClick, handleTaskClick, handleTargetClick, handleFeedingDogUpdate, handleAssignDogUpdate,
     handleNoCabinAssign, handleNoCabinDismiss, selectedReturnDogs, toggleReason, handleYardChange, handleFinishAction,
 } = flow;
@@ -339,7 +339,7 @@ const {restart: restartMealmap} = useMapPolling('/api/mealmap/', 15000, (data) =
                             {{ targets.dogsToAssign.map(dog => dog.display_name).join(', ') }} {{ breakStatus }}, right?
                         </template>
                         <template v-else-if="todo === 'returnToYard'">
-                            Return {{ selectedReturnDogs.map(d => d.display_name).join(', ') }} to yard, right?
+                            {{ returnToYardConfirm }}, right?
                         </template>
                         <template v-else-if="todo.includes('markReturned')">
                             {{ targets.dogsToAssign.display_name }}
