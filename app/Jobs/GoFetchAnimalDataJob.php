@@ -116,7 +116,7 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
         if (!$rawUrl) return;
 
         $path = public_path('photos/' . urldecode(basename(parse_url($rawUrl, PHP_URL_PATH))));
-        if (file_exists($path)) return;
+        if (file_exists($path) && filesize($path) > 0) return;
 
         try {
             $response = $fetchDataService->fetchPhoto($rawUrl);
