@@ -55,7 +55,7 @@ const gridStyle = computed(() => {
 
 <template>
     <div class="h-full overflow-y-auto overflow-x-hidden min-w-0">
-        <div class="p-1 w-full h-full overflow-x-hidden min-w-0" :style="gridStyle">
+        <div class="w-full h-full overflow-x-hidden min-w-0" :style="gridStyle">
             <div v-for="(dog, dogIndex) in dogs" :key="dog.id ?? `${groupKey}-${dogIndex}`" class="w-full h-full"
                  :style="checkoutStyle(dog)">
                 <DogCard :dogs="[dog]" :card-width="cardWidth" :card-height="cardHeight"/>

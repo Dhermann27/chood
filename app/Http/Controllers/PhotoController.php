@@ -10,9 +10,10 @@ class PhotoController extends Controller
 {
     public function serve(string $filename): RedirectResponse
     {
+        // GCS encodes spaces as %20 but leaves other filename chars (parens, etc.) unencoded
+        $encoded = str_replace(' ', '%20', $filename);
         $dog = Dog::whereNotNull('photoUri')
-            ->whereRaw("LOCATE(?, SUBSTRING_INDEX(photoUri, '?', 1)) > 0", ['/' . rawurlencode($filename)])
-            ->first();
+            ->whereRaw("LOCATE(?, SUBSTRING_INDEX(photoUri, '?', 1)) > 0", ['/' . $encoded])->first();
 
         if (!$dog) {
             Log::warning("PhotoController: no dog found for filename '$filename'");

@@ -26,6 +26,8 @@ class GoFetchAnimalDataJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, ParsesAnimalNotes;
 
+    public int $tries = 3;
+
     public function __construct(protected string $ownerId)
     {
     }

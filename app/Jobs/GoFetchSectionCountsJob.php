@@ -17,6 +17,10 @@ class GoFetchSectionCountsJob implements ShouldQueue, ShouldBeUnique
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    public int $tries = 3;
+
+    // TODO: send email notification when this job exhausts all retries (Gingr password likely expired)
+
     public function __construct()
     {
         $this->onQueue('high');
@@ -24,7 +28,7 @@ class GoFetchSectionCountsJob implements ShouldQueue, ShouldBeUnique
 
     public function backoff(): int
     {
-        return (int) config('services.gingr.job_backoff');
+        return (int)config('services.gingr.job_backoff');
     }
 
     /**

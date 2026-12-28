@@ -165,7 +165,7 @@ function printCards() {
                     </label>
                     <button type="submit" :disabled="started"
                             class="px-6 py-2 text-white bg-caregiver rounded-lg shadow-sm disabled:opacity-50">
-                        {{ started ? 'Loading…' : 'Generate' }}
+                        {{ started ? 'Loading…' : 'Search' }}
                     </button>
                 </form>
                 <div v-if="errorMessage" class="p-4 bg-alerted border rounded text-sm">{{ errorMessage }}</div>

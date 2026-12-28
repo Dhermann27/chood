@@ -20,6 +20,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use stdClass;
@@ -349,6 +350,8 @@ class GoFetchShiftsJob implements ShouldQueue
 
         $rotations = Rotation::query()->when(Carbon::now()->isSunday(), fn($q) => $q->where('is_sunday_hour', 1))->get();
         $names = Employee::all()->pluck('first_name', 'wiw_user_id');
+
+        DB::table('employee_yard_rotations')->truncate();
 
         $cutoff = $this->cutoffTime ? Carbon::today()->setTimeFromTimeString($this->cutoffTime) : Carbon::now();
 

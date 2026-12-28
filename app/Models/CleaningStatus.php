@@ -18,12 +18,14 @@ class CleaningStatus extends Model
 
     const string STATUS_DAILY = 'daily';
     const string STATUS_DEEP = 'deep';
+    const string STATUS_DEPARTED = 'departed';
 
     public static function getStatusOptions(): array
     {
         return [
             self::STATUS_DAILY,
-            self::STATUS_DEEP
+            self::STATUS_DEEP,
+            self::STATUS_DEPARTED,
         ];
     }
 

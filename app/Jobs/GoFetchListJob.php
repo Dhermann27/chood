@@ -35,7 +35,7 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
 
     public function backoff(): int
     {
-        return (int) config('services.gingr.job_backoff');
+        return (int)config('services.gingr.job_backoff');
     }
 
     public function shouldDispatch(): bool
@@ -129,8 +129,10 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
             ->whereIn('account_id', $newlyGoneDogs->pluck('account_id')->filter()->unique())
             ->get(['id', 'cabin_id']);
 
+        $feedingCabinIds = $feedingBlocks->pluck('cabin_id')->filter()->unique();
+
         $cabinsToMark = $newlyGoneDogs->pluck('cabin_id')
-            ->merge($feedingBlocks->pluck('cabin_id'))
+            ->merge($feedingCabinIds)
             ->filter()
             ->unique();
 
@@ -140,8 +142,13 @@ class GoFetchListJob implements ShouldQueue, ShouldBeUnique
                 CleaningStatus::create(['cabin_id' => $cabinId, 'cleaning_type' => CleaningStatus::STATUS_DAILY, 'created_by' => 'GoFetchListJob', 'created_at' => now()]);
             } elseif ($status->completed_at !== null) {
                 $status->update(['cleaning_type' => CleaningStatus::STATUS_DAILY, 'wiw_user_id' => null, 'completed_at' => null, 'updated_by' => 'GoFetchListJob', 'updated_at' => now()]);
+            } elseif ($status->cleaning_type === CleaningStatus::STATUS_DEEP
+                || ($feedingCabinIds->contains($cabinId) && $status->cleaning_type === CleaningStatus::STATUS_DAILY)) {
+                // Boarder has now fully checked out — upgrade to solid red
+                // STATUS_DEEP: real cabin marked departing-today by MarkCabinsForCleaningJob
+                // STATUS_DAILY on a feeding cabin: dummy dog has no housing_code/checkout, never gets STATUS_DEEP
+                $status->update(['cleaning_type' => CleaningStatus::STATUS_DEPARTED, 'updated_by' => 'GoFetchListJob', 'updated_at' => now()]);
             }
-            // completed_at IS NULL: already pending (daily or deep) — leave it alone
         }
 
         Dog::whereIn('id', $feedingBlocks->pluck('id'))->delete();

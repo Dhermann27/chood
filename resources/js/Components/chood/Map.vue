@@ -150,12 +150,9 @@ function hasCheckedOut(dogs) {
 
 function cabinStyle(cabin) {
     const isHovered = hoveredCabinId.value === cabin.id && !!props.statuses[cabin.id];
-    const dogsInCabin = props.dogs?.[cabin.id] || [];
     const status = props.statuses?.[cabin.id];
-    const hasCheckedOutDog = dogsInCabin.some(d => d.checked_out_at);
-
-    let borderColor = status === 'deep' ? '#9E1B32' : status === 'daily' ? '#FFDE17' : '#373a36';
-    let borderStyle = status === 'deep' && !hasCheckedOutDog ? 'dashed' : 'solid';
+    let borderColor = status === 'deep' || status === 'departed' ? '#9E1B32' : status === 'daily' ? '#FFDE17' : '#373a36';
+    let borderStyle = status === 'deep' ? 'dashed' : 'solid';
 
     return {
         gridRow: `${cabin.rho} / span ${cabin.rowspan}`,

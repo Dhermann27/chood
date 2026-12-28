@@ -1,5 +1,5 @@
 <script setup>
-import {computed, nextTick, onMounted, onUnmounted, ref, watch} from "vue";
+import {computed, nextTick, onMounted, onUnmounted, ref, watch} from 'vue';
 import {getBannerStyle, getFittedFontSize} from "@/utils.js";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 
@@ -9,7 +9,6 @@ const props = defineProps({
     cardHeight: Number,
 });
 const currentDogIndex = ref(0);
-const imageCache = ref(new Set());
 const dogBanner = ref(null);
 const dogName = ref(null);
 const breakMinutesRemaining = ref(null);
@@ -90,7 +89,11 @@ const breakTimeLeft = computed(() => {
         }
         case 'lunch': {
             const lunchEnd = rb.lunch_end_at ? new Date(rb.lunch_end_at) : null;
-            const onePm = (lunchEnd && !isNaN(lunchEnd.getTime())) ? lunchEnd : (() => { const d = new Date(start); d.setHours(13, 0, 0, 0); return d; })();
+            const onePm = (lunchEnd && !isNaN(lunchEnd.getTime())) ? lunchEnd : (() => {
+                const d = new Date(start);
+                d.setHours(13, 0, 0, 0);
+                return d;
+            })();
             const totalMinutes = Math.max(Math.ceil((onePm.getTime() - start.getTime()) / (60 * 1000)), 1);
             const minutesLeft = Math.ceil((onePm.getTime() - now.value) / (60 * 1000));
             if (minutesLeft > 0) {
@@ -143,18 +146,7 @@ const breakTimeLeft = computed(() => {
     }
 });
 
-function preloadImage(dog) {
-    if (dog.photoUri && !imageCache.value.has(dog.photoUri)) {
-        const img = new Image();
-        img.onload = () => { imageCache.value = new Set([...imageCache.value, dog.photoUri]); };
-        img.onerror = () => console.warn('Failed to load image:', dog.photoUri);
-        img.src = dog.photoUri;
-    }
-}
-
 watch(() => props.dogs, (newDogs, oldDogs) => {
-    newDogs.forEach(dog => preloadImage(dog));
-
     const oldIds = (oldDogs ?? []).map(d => d.id).join(',');
     const newIds = newDogs.map(d => d.id).join(',');
     if (oldIds === newIds) return;
@@ -187,6 +179,7 @@ watch([() => props.cardHeight, currentDog], async ([newHeight]) => {
     if (dogName.value) {
         dogName.value.style.fontSize = `${newHeight * 0.15}px`;
         dogName.value.style.height = `${newHeight * 0.18}px`;
+        dogName.value.style.lineHeight = '1';
 
         dogName.value.style.fontSize = getFittedFontSize(dogName.value, dogName.value.offsetWidth);
     }
@@ -241,7 +234,7 @@ onUnmounted(() => {
 
 
         <div ref="photoContainer" class="relative bg-cover bg-center z-0 overflow-hidden" style="flex: 1 1 auto"
-             :style="{ backgroundImage: currentDog.photoUri && imageCache.has(currentDog.photoUri) ? `url('${currentDog.photoUri}')` : 'none' }">
+             :style="{ backgroundImage: currentDog.photoUri ? `url('${currentDog.photoUri}')` : 'none' }">
 
             <svg v-if="breakTimeLeft && !breakTimeLeft.expired" preserveAspectRatio="none"
                  class="absolute top-0 left-0 w-full h-full pointer-events-none z-10" viewBox="0 0 1 1">

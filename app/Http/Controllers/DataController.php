@@ -320,7 +320,7 @@ class DataController extends Controller
             }
         }
 
-        if ($now->isSunday() && $now->hour < 12) {
+        if ($now->isSunday() && $now->hour < 10) {
             $nextBreak = [
                 'employee' => ['first_name' => 'Everyone'],
                 'next_break' => '10:00:00',

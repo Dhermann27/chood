@@ -19,7 +19,7 @@ return new class extends Migration {
                     IF NOT EXISTS (
                         SELECT 1 FROM cleaning_status
                             WHERE cabin_id = OLD.cabin_id
-                            AND ((cleaning_type = 'deep' AND completed_at IS NULL) OR completed_at IS NOT NULL)
+                            AND ((cleaning_type IN ('deep', 'departed') AND completed_at IS NULL) OR completed_at IS NOT NULL)
                     ) THEN
                         -- If no such row exists, insert/update the cleaning_status
                         INSERT INTO cleaning_status (cabin_id, cleaning_type, created_by, created_at)

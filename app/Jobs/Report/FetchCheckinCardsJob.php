@@ -20,7 +20,7 @@ class FetchCheckinCardsJob implements ShouldQueue
     public function __construct(
         public readonly string $reportId,
         public readonly string $date,
-        public readonly bool $includeInHouse = false,
+        public readonly bool   $includeInHouse = false,
     )
     {
         $this->onQueue('high');
@@ -40,9 +40,14 @@ class FetchCheckinCardsJob implements ShouldQueue
         $cards = [];
         $apiNeeded = [];
 
+        // Dogs currently in-house — excluded unless includeInHouse is on
+        $alreadyInHouse = $this->includeInHouse ? [] : Dog::inHouse()->pluck('pet_id')->map(fn($id) => (string)$id)
+            ->flip()->all();
+
         foreach ($reservations as $res) {
             $petId = (string)($res['pet_id'] ?? '');
             if (!$petId || isset($seenPetIds[$petId])) continue;
+            if (isset($alreadyInHouse[$petId])) continue;
             $seenPetIds[$petId] = true;
 
             $dog = Dog::with(['feedings', 'medications.timeslot', 'allergies', 'owner', 'cabin'])
@@ -168,13 +173,13 @@ class FetchCheckinCardsJob implements ShouldQueue
                 'owner_id' => $ownerId,
                 'animal_name' => trim($animalLink->textContent),
                 'checkin_date' => $startSpan
-                    ? Carbon::createFromTimestamp((int)$startSpan->getAttribute('title'))->format('m/d/Y')
+                    ? Carbon::createFromTimestamp((int)$startSpan->getAttribute('title'), config('app.timezone'))->format('m/d/Y')
                     : Carbon::parse($this->date)->format('m/d/Y'),
                 'checkout_date' => $endSpan
-                    ? Carbon::createFromTimestamp((int)$endSpan->getAttribute('title'))->format('m/d/Y')
+                    ? Carbon::createFromTimestamp((int)$endSpan->getAttribute('title'), config('app.timezone'))->format('m/d/Y')
                     : null,
                 'checkout_time' => $endSpan
-                    ? Carbon::createFromTimestamp((int)$endSpan->getAttribute('title'))->format('g:ia')
+                    ? Carbon::createFromTimestamp((int)$endSpan->getAttribute('title'), config('app.timezone'))->format('g:ia')
                     : null,
                 'cabin_name' => $cabinName,
             ];
